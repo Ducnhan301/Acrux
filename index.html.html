@@ -1,0 +1,4702 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="monochrome-crimson-liquid">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Acrux Studio — Multi-Model &amp; Ensemble AI</title>
+
+  <!-- Typography: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Markdown, HTML Sanitizer & Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
+
+  <style>
+    /* ==========================================================================
+       1. DESIGN TOKENS — MONOCHROME BLACK & WHITE + CRIMSON LIQUID GLASS
+       ========================================================================== */
+    :root {
+      --bg: #050507;
+      --bg-sidebar-pc: rgba(10, 10, 14, 0.96);
+      --bg-sidebar-mobile: #0A0A0E;
+      --pure-white: #FFFFFF;
+      --pure-white-hover: #F2E9EB;
+      --ink-dark: #050507;
+
+      --text-primary: #F7F7F9;
+      --text-secondary: #A69FA4;
+      --text-muted: #6C656B;
+
+      --red-crimson: #FF2E4C;
+      --red-bright: #EF4444;
+      --red-ruby: #DC2626;
+      --red-deep: #7F1D1D;
+      --red-glow: rgba(255, 46, 76, 0.26);
+      --red-glow-strong: rgba(255, 46, 76, 0.44);
+      --red-tint-bg: rgba(255, 46, 76, 0.14);
+      --red-tint-border: rgba(255, 46, 76, 0.42);
+
+      --danger: #FF5C5C;
+      --danger-bg: rgba(255, 92, 92, 0.14);
+
+      --glass-border: rgba(255, 255, 255, 0.14);
+      --glass-border-top: rgba(255, 255, 255, 0.34);
+      --glass-border-focus: rgba(255, 46, 76, 0.78);
+
+      --radius-sm: 10px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --radius-pill: 999px;
+
+      --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+
+      --spring-pop: cubic-bezier(0.34, 1.45, 0.64, 1);
+      --spring-settle: cubic-bezier(0.16, 1, 0.3, 1);
+      --spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* ==========================================================================
+       2. STRICT VIEWPORT LOCK & MOBILE-SAFE INPUT FOCUS RULES
+       ========================================================================== */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    *::before, *::after {
+      pointer-events: none !important;
+    }
+
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #userInput, textarea, input {
+      user-select: text !important;
+      -webkit-user-select: text !important;
+      pointer-events: auto !important;
+      touch-action: manipulation;
+    }
+
+    #redAmbientCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none !important;
+      display: block;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--red-crimson);
+      outline-offset: 2px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .app-shell {
+      display: flex;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    /* ==========================================================================
+       3. OPTICAL LIQUID GLASS SURFACES & CRIMSON SPECULAR TRACKING LAYER
+       ========================================================================== */
+    .liquid-glass {
+      position: relative;
+      background: linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.088) 0%,
+        rgba(255, 255, 255, 0.024) 58%,
+        rgba(255, 46, 76, 0.068) 100%
+      );
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid var(--glass-border);
+      border-top-color: var(--glass-border-top);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 rgba(255, 46, 76, 0.14),
+        0 14px 36px rgba(0, 0, 0, 0.58);
+    }
+
+    .specular-layer {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      pointer-events: none !important;
+      z-index: 1;
+      background: radial-gradient(
+        260px circle at var(--gx, 50%) var(--gy, 15%),
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 46, 76, 0.11) 46%,
+        transparent 76%
+      );
+      opacity: 0.88;
+    }
+
+    input, textarea, button, label, a, summary {
+      position: relative;
+      z-index: 2;
+    }
+
+    /* ==========================================================================
+       4. BUTTON SYSTEM
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      transition:
+        transform 0.28s var(--spring-snappy),
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.2s ease;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+    }
+    .btn:active:not(:disabled) {
+      transform: scale(0.95);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 0 11px;
+      font-size: 11.5px;
+    }
+
+    .btn-icon {
+      width: 40px;
+      min-width: 40px;
+      height: 40px;
+      padding: 0;
+    }
+
+    .btn-white {
+      background: var(--pure-white);
+      color: var(--ink-dark);
+      font-weight: 700;
+      box-shadow: 0 4px 16px rgba(255, 255, 255, 0.18);
+    }
+    .btn-white:hover:not(:disabled) {
+      background: var(--pure-white-hover);
+      box-shadow: 0 6px 22px rgba(255, 46, 76, 0.28);
+    }
+
+    .btn-ghost {
+      background: rgba(255, 255, 255, 0.065);
+      border-color: rgba(255, 255, 255, 0.20);
+      color: var(--text-primary);
+    }
+    .btn-ghost:hover:not(:disabled) {
+      background: rgba(255, 46, 76, 0.12);
+      border-color: rgba(255, 46, 76, 0.45);
+      color: var(--pure-white);
+    }
+
+    /* ==========================================================================
+       5. RESTRUCTURED SIDEBAR: TOP ACTIONS, MIDDLE ARCHIVE, BOTTOM ACCOUNT
+       ========================================================================== */
+    .sidebar-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 35;
+      background: rgba(0, 0, 0, 0.72);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none !important;
+      transition: opacity 0.28s ease, visibility 0.28s ease;
+    }
+    .sidebar-overlay.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto !important;
+    }
+
+    .sidebar {
+      position: relative;
+      z-index: 45;
+      width: 340px;
+      min-width: 340px;
+      flex-shrink: 0;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-sidebar-pc);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border-right: 1px solid rgba(255, 46, 76, 0.26);
+      box-shadow:
+        inset -1px 0 0 rgba(255, 46, 76, 0.14),
+        16px 0 42px rgba(0, 0, 0, 0.65);
+      will-change: width, transform;
+      transition:
+        width 0.36s var(--spring-settle),
+        min-width 0.36s var(--spring-settle),
+        border-color 0.25s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      min-width: 0;
+      border-right-color: transparent;
+      pointer-events: none !important;
+    }
+
+    .sidebar-inner {
+      width: 340px;
+      min-width: 340px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      opacity: 1;
+      transform: translateX(0);
+      transition:
+        transform 0.36s var(--spring-settle),
+        opacity 0.24s ease;
+    }
+
+    .sidebar.collapsed .sidebar-inner {
+      opacity: 0;
+      transform: translateX(-14px);
+    }
+
+    .sidebar-header {
+      height: 58px;
+      padding: 0 16px;
+      border-bottom: 1px solid rgba(255, 46, 76, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .brand-beacon {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red-crimson);
+      box-shadow: 0 0 12px var(--red-crimson), 0 0 4px var(--pure-white);
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 1px;
+      line-height: 1;
+    }
+
+    .brand-a {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 16.5px;
+      color: var(--red-crimson);
+      text-shadow:
+        0 0 14px rgba(255, 46, 76, 0.78),
+        0 0 28px rgba(220, 38, 38, 0.48);
+    }
+
+    .brand-rest {
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      color: var(--pure-white);
+    }
+
+    #closeSidebarBtn {
+      transition:
+        transform 0.3s var(--spring-snappy),
+        background-color 0.18s ease,
+        border-color 0.18s ease;
+    }
+    #closeSidebarBtn:hover {
+      transform: rotate(90deg) scale(1.04);
+      border-color: rgba(255, 46, 76, 0.5);
+    }
+    #closeSidebarBtn:active {
+      transform: rotate(90deg) scale(0.92);
+    }
+
+    /* TOP SECTION OF SIDEBAR: NEW CHAT + COLLAPSIBLE CONFIG & API */
+    .sidebar-top-controls {
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      flex-shrink: 0;
+    }
+
+    #newChatBtn {
+      width: 100%;
+      justify-content: flex-start;
+      padding: 0 14px;
+      min-height: 42px;
+      border-radius: 12px;
+      font-size: 13px;
+    }
+
+    #toggleConfigPanelBtn {
+      width: 100%;
+      justify-content: space-between;
+      padding: 0 13px;
+      min-height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-primary);
+    }
+    #toggleConfigPanelBtn:hover {
+      background: rgba(255, 46, 76, 0.12);
+      border-color: rgba(255, 46, 76, 0.45);
+    }
+    #toggleConfigPanelBtn[aria-expanded="true"] {
+      background: rgba(255, 46, 76, 0.16);
+      border-color: rgba(255, 46, 76, 0.58);
+      color: var(--pure-white);
+    }
+
+    .cfg-toggle-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cfg-chevron {
+      transition: transform 0.28s var(--spring-snappy);
+      color: var(--text-secondary);
+    }
+    #toggleConfigPanelBtn[aria-expanded="true"] .cfg-chevron {
+      transform: rotate(180deg);
+      color: var(--red-crimson);
+    }
+
+    /* Collapsible Unified Config Panel (API + Context + System Prompt) */
+    .config-drawer-body {
+      max-height: 52vh;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 4px 2px 6px;
+      animation: fadeSlideUp 0.25s var(--spring-settle) both;
+    }
+    .config-drawer-body::-webkit-scrollbar { width: 4px; }
+    .config-drawer-body::-webkit-scrollbar-thumb { background: rgba(255, 46, 76, 0.32); border-radius: 4px; }
+
+    .section-card {
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .panel-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .panel-card-title {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--pure-white);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .panel-card-title::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red-crimson);
+      box-shadow: 0 0 8px var(--red-crimson);
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .key-label-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .key-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.24);
+      transition: background-color 0.22s ease, box-shadow 0.22s ease, transform 0.25s var(--spring-snappy);
+    }
+    .key-status-dot.active {
+      background: var(--red-crimson);
+      box-shadow: 0 0 10px var(--red-crimson), 0 0 4px var(--pure-white);
+      transform: scale(1.18);
+    }
+
+    .field-hint {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+    }
+
+    .key-capsule {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      min-height: 40px;
+      padding: 3px 5px 3px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid var(--glass-border);
+      border-top-color: rgba(255, 255, 255, 0.28);
+      transition: border-color 0.18s ease, background-color 0.18s ease, box-shadow 0.2s ease;
+    }
+
+    .key-capsule.has-key {
+      border-color: rgba(255, 46, 76, 0.44);
+      background: rgba(255, 46, 76, 0.065);
+    }
+
+    .key-capsule:focus-within {
+      border-color: var(--glass-border-focus);
+      background: rgba(255, 255, 255, 0.11);
+      box-shadow: 0 0 0 2px rgba(255, 46, 76, 0.22);
+    }
+
+    .api-key-input {
+      flex: 1;
+      min-width: 0;
+      height: 32px;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--pure-white);
+      font-family: var(--font-mono);
+      font-size: 13px;
+      padding: 2px;
+    }
+
+    .api-key-input::placeholder {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .key-mini-btn {
+      flex-shrink: 0;
+      height: 30px;
+      min-width: 40px;
+      padding: 0 7px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: var(--pure-white);
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+    .key-mini-btn:hover {
+      background: rgba(255, 46, 76, 0.18);
+      border-color: rgba(255, 46, 76, 0.52);
+    }
+
+    .glass-textarea {
+      width: 100%;
+      background-color: rgba(255, 255, 255, 0.065);
+      border: 1px solid var(--glass-border);
+      border-top-color: rgba(255, 255, 255, 0.26);
+      color: var(--text-primary);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      outline: none;
+      padding: 8px 10px;
+      min-height: 66px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+    .glass-textarea::placeholder {
+      color: var(--text-muted);
+    }
+    .glass-textarea:focus {
+      background-color: rgba(255, 255, 255, 0.11);
+      border-color: var(--glass-border-focus);
+      box-shadow: 0 0 0 2px rgba(255, 46, 76, 0.20);
+    }
+
+    .cfg-actions-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    /* MIDDLE SECTION OF SIDEBAR: STORED CHAT SESSIONS */
+    .sidebar-sessions-wrap {
+      flex: 1 1 0%;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 14px 8px;
+      overflow: hidden;
+    }
+
+    .sessions-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 0 2px;
+      flex-shrink: 0;
+    }
+
+    .sessions-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .sync-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text-secondary);
+    }
+    .sync-pill.cloud {
+      background: rgba(255, 46, 76, 0.15);
+      border-color: rgba(255, 46, 76, 0.45);
+      color: #FF9AA8;
+    }
+
+    .session-list {
+      flex: 1 1 0%;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+    .session-list::-webkit-scrollbar { width: 4px; }
+    .session-list::-webkit-scrollbar-thumb { background: rgba(255, 46, 76, 0.32); border-radius: 4px; }
+
+    .session-empty {
+      margin: auto 0;
+      text-align: center;
+      padding: 18px 12px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .session-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 42px;
+      padding: 8px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.035);
+      border: 1px solid transparent;
+      color: var(--text-primary);
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+      transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.2s var(--spring-snappy);
+    }
+    .session-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.14);
+    }
+    .session-item.active {
+      background: rgba(255, 46, 76, 0.15);
+      border-color: rgba(255, 46, 76, 0.48);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+    }
+
+    .session-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .session-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--pure-white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .session-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+    .session-item.active .session-sub {
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .session-del-btn {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.65;
+      transition: opacity 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+    }
+    .session-item:hover .session-del-btn,
+    .session-item.active .session-del-btn {
+      opacity: 1;
+    }
+    .session-del-btn:hover {
+      background: rgba(255, 92, 92, 0.22);
+      color: #FF8A9B;
+    }
+
+    /* BOTTOM SECTION OF SIDEBAR: GOOGLE ACCOUNT LOGIN / PROFILE */
+    .sidebar-account-footer {
+      padding: 12px 14px max(14px, env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(255, 46, 76, 0.22);
+      background: rgba(6, 6, 9, 0.85);
+      flex-shrink: 0;
+    }
+
+    .google-login-btn {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 12px;
+      background: var(--pure-white);
+      color: var(--ink-dark);
+      border: 1px solid rgba(255, 255, 255, 0.9);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 18px rgba(255, 255, 255, 0.16);
+      touch-action: manipulation;
+      transition: transform 0.25s var(--spring-snappy), background-color 0.18s ease, box-shadow 0.2s ease;
+    }
+    .google-login-btn:hover:not(:disabled) {
+      background: var(--pure-white-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(255, 46, 76, 0.28);
+    }
+    .google-login-btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .account-hint {
+      margin-top: 6px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .user-profile-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+
+    .user-profile-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .user-avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--red-crimson);
+      background: rgba(255, 46, 76, 0.2);
+      color: var(--pure-white);
+      font-weight: 700;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .user-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .user-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--pure-white);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .user-email {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #logoutBtn {
+      flex-shrink: 0;
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 8px;
+      background: rgba(255, 46, 76, 0.14);
+      border: 1px solid rgba(255, 46, 76, 0.42);
+      color: #FF9AA8;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    #logoutBtn:hover {
+      background: rgba(255, 46, 76, 0.26);
+      color: var(--pure-white);
+    }
+
+    /* ==========================================================================
+       6. MAIN WORKSPACE, TOPBAR & STREAM VIEWPORT
+       ========================================================================== */
+    .workspace {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      position: relative;
+      z-index: 2;
+    }
+
+    .topbar {
+      flex: 0 0 auto;
+      min-height: 58px;
+      padding: 8px 16px;
+      border-bottom: 1px solid var(--glass-border);
+      background: rgba(8, 8, 12, 0.68);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      z-index: 15;
+    }
+
+    .topbar-left,
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    #openApiBtn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: var(--pure-white);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      touch-action: manipulation;
+      transition:
+        transform 0.28s var(--spring-snappy),
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        box-shadow 0.2s ease;
+    }
+    #openApiBtn:hover {
+      background: rgba(255, 46, 76, 0.14);
+      border-color: rgba(255, 46, 76, 0.55);
+      box-shadow: 0 0 18px var(--red-glow);
+    }
+    #openApiBtn:active {
+      transform: scale(0.95);
+    }
+    #openApiBtn[aria-expanded="true"] {
+      border-color: rgba(255, 46, 76, 0.68);
+      background: rgba(255, 46, 76, 0.14);
+    }
+
+    .api-btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--pure-white);
+    }
+
+    .api-btn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      background: rgba(255, 46, 76, 0.14);
+      border: 1px solid rgba(255, 46, 76, 0.38);
+      color: #FF8A9B;
+    }
+    .api-btn-badge.live {
+      background: rgba(255, 46, 76, 0.22);
+      border-color: rgba(255, 46, 76, 0.65);
+      color: var(--pure-white);
+    }
+
+    .api-btn-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--red-crimson);
+      box-shadow: 0 0 8px var(--red-crimson);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-primary);
+      max-width: 280px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red-crimson);
+      box-shadow: 0 0 10px var(--red-crimson);
+      flex-shrink: 0;
+    }
+    .status-dot.busy {
+      animation: pulseDot 1.1s infinite;
+    }
+    .status-dot.fallback {
+      background: var(--red-bright);
+      animation: pulseDot 1.1s infinite;
+    }
+    .status-dot.error {
+      background: var(--danger);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    .stream-viewport {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px;
+      position: relative;
+      z-index: 5;
+    }
+    .stream-viewport::-webkit-scrollbar { width: 6px; }
+    .stream-viewport::-webkit-scrollbar-thumb { background: rgba(255, 46, 76, 0.28); border-radius: 3px; }
+
+    .stream-column {
+      width: 100%;
+      max-width: 820px;
+      flex: 1 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .empty-hero {
+      margin: auto 0;
+      padding: 8px 0;
+      animation: fadeSlideUp 0.45s var(--spring-settle) both;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--red-crimson);
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-title {
+      font-size: clamp(22px, 3.2vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.24;
+      color: var(--pure-white);
+      margin-bottom: 10px;
+    }
+
+    .hero-sub {
+      font-size: 14.5px;
+      color: var(--text-secondary);
+      line-height: 1.58;
+      max-width: 650px;
+      margin-bottom: 20px;
+    }
+
+    .starter-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .starter-card {
+      text-align: left;
+      padding: 15px 16px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.26s var(--spring-snappy), border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .starter-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(255, 46, 76, 0.48);
+      background: rgba(255, 255, 255, 0.11);
+    }
+    .starter-card:active {
+      transform: scale(0.97);
+    }
+
+    .starter-card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--pure-white);
+      margin-bottom: 4px;
+    }
+
+    .starter-card-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Message Bubbles */
+    .msg-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      width: 100%;
+      animation: fadeSlideUp 0.34s var(--spring-settle) both;
+    }
+    .msg-row.user { align-items: flex-end; }
+    .msg-row.model { align-items: flex-start; }
+
+    .msg-meta {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .msg-bubble {
+      padding: 15px 18px;
+      border-radius: var(--radius-lg);
+      font-size: 14.5px;
+      line-height: 1.65;
+      word-wrap: break-word;
+    }
+
+    .msg-row.user .msg-bubble {
+      max-width: 85%;
+      background: var(--pure-white);
+      color: var(--ink-dark);
+      font-weight: 500;
+      border-bottom-right-radius: 6px;
+      white-space: pre-wrap;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .msg-row.model .msg-bubble {
+      width: 100%;
+      color: var(--text-primary);
+    }
+
+    .msg-row.model.error .msg-bubble {
+      border-color: rgba(255, 92, 92, 0.55);
+      background: var(--danger-bg);
+      color: #FECACA;
+    }
+
+    /* Markdown Formatting */
+    .md-body p { margin-bottom: 10px; }
+    .md-body p:last-child { margin-bottom: 0; }
+    .md-body ul, .md-body ol { margin: 8px 0 10px 20px; }
+    .md-body li { margin-bottom: 4px; }
+    .md-body h1, .md-body h2, .md-body h3 {
+      color: var(--pure-white);
+      margin: 12px 0 6px;
+      font-weight: 700;
+    }
+    .md-body blockquote {
+      border-left: 3px solid var(--red-crimson);
+      padding-left: 12px;
+      color: var(--text-secondary);
+      margin: 8px 0;
+    }
+    .md-body code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      background: rgba(255, 46, 76, 0.12);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: #FF8A9B;
+    }
+    .md-body pre {
+      background: rgba(5, 5, 7, 0.88);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+      overflow-x: auto;
+      margin: 10px 0;
+    }
+    .md-body pre code {
+      background: transparent;
+      padding: 0;
+      color: var(--text-primary);
+    }
+    .md-body table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 10px 0;
+      font-size: 13px;
+    }
+    .md-body th, .md-body td {
+      border: 1px solid var(--glass-border);
+      padding: 8px 10px;
+      text-align: left;
+    }
+    .md-body th {
+      background: rgba(255, 46, 76, 0.12);
+      color: var(--pure-white);
+    }
+
+    /* Ensemble Council Chips & Drafts */
+    .council-board {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    .council-chip {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      color: var(--text-secondary);
+    }
+    .council-chip.running {
+      border-color: rgba(255, 46, 76, 0.52);
+      color: #FF8A9B;
+    }
+    .council-chip.done {
+      background: rgba(255, 46, 76, 0.16);
+      border-color: rgba(255, 46, 76, 0.58);
+      color: var(--pure-white);
+    }
+    .council-chip.fail {
+      background: var(--danger-bg);
+      border-color: rgba(255, 92, 92, 0.45);
+      color: #FCA5A5;
+    }
+    .council-chip.synth {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 46, 76, 0.65);
+      color: var(--pure-white);
+    }
+
+    .drafts-details {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid var(--glass-border);
+    }
+    .drafts-details summary {
+      cursor: pointer;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--red-crimson);
+      font-weight: 600;
+    }
+    .draft-item {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(5, 5, 7, 0.68);
+      border: 1px solid var(--glass-border);
+    }
+    .draft-item-head {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--pure-white);
+      margin-bottom: 6px;
+    }
+
+    /* Copy Footer Bar & Code Block Copy Buttons */
+    .msg-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+      margin-top: 2px;
+      padding-left: 2px;
+      opacity: 0;
+      transform: translateY(-4px) scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.28s var(--spring-settle), transform 0.34s var(--spring-pop);
+    }
+    .msg-actions.is-pending { display: none; }
+    .msg-actions.revealed {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+    .msg-row.model.error .msg-actions { display: none !important; }
+
+    .copy-reply-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: transform 0.26s var(--spring-snappy), color 0.18s ease, border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .copy-reply-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      color: var(--pure-white);
+      border-color: rgba(255, 46, 76, 0.52);
+    }
+    .copy-reply-btn.copied {
+      color: var(--pure-white);
+      border-color: rgba(255, 46, 76, 0.78);
+      box-shadow: 0 0 20px rgba(255, 46, 76, 0.30);
+    }
+    .copy-btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 16px;
+      height: 16px;
+    }
+    .copy-reply-btn.copied .copy-btn-icon { color: var(--red-crimson); }
+
+    .code-block-wrap { position: relative; margin: 10px 0; }
+    .code-block-wrap pre { margin: 0; padding-top: 38px; }
+    .copy-code-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 7px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .copy-code-btn:hover, .copy-code-btn.copied {
+      color: var(--pure-white);
+      border-color: rgba(255, 46, 76, 0.65);
+      background: rgba(255, 46, 76, 0.2);
+    }
+
+    /* ==========================================================================
+       7. COMPOSER DOCK & SPRING POP-OUT MODEL SELECTOR
+       ========================================================================== */
+    .composer-dock {
+      flex: 0 0 auto;
+      width: 100%;
+      z-index: 25;
+      padding: 8px 16px max(14px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+      background: linear-gradient(to top, rgba(5, 5, 7, 0.92) 68%, transparent);
+    }
+
+    .composer-wrapper {
+      max-width: 820px;
+      width: 100%;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    #modelSummaryBar {
+      width: auto;
+      flex: 0 1 auto;
+      min-width: 0;
+      margin-right: auto;
+      min-height: 44px;
+      padding: 0 12px 0 14px;
+      border-radius: var(--radius-pill);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      color: var(--pure-white);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      touch-action: manipulation;
+    }
+    #modelSummaryBar:hover, #modelSummaryBar.open {
+      border-color: rgba(255, 46, 76, 0.68);
+    }
+
+    .summary-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .summary-active-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--red-crimson);
+      box-shadow: 0 0 10px var(--red-crimson);
+      flex-shrink: 0;
+    }
+
+    #modelSummaryText {
+      color: var(--pure-white);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .summary-chevron {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 22px;
+      height: 22px;
+      color: var(--text-secondary);
+      flex-shrink: 0;
+      transition: transform 0.34s var(--spring-snappy);
+    }
+    #modelSummaryBar.open .summary-chevron {
+      transform: rotate(180deg);
+      color: var(--red-crimson);
+    }
+
+    #modelExpandDrawer {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      left: 0;
+      right: 0;
+      max-height: min(64vh, 470px);
+      overflow-y: auto;
+      z-index: 60;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px;
+      border-radius: var(--radius-lg);
+      background: rgba(10, 10, 14, 0.96);
+      backdrop-filter: blur(24px) saturate(160%);
+      -webkit-backdrop-filter: blur(24px) saturate(160%);
+      border: 1px solid rgba(255, 46, 76, 0.34);
+      border-top-color: rgba(255, 255, 255, 0.42);
+      box-shadow: 0 24px 56px rgba(0, 0, 0, 0.92);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none !important;
+      transform-origin: bottom center;
+      transform: translateY(10px) scale(0.96);
+      transition: opacity 0.22s var(--spring-settle), transform 0.28s var(--spring-settle), visibility 0s linear 0.28s;
+    }
+    #modelExpandDrawer.open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto !important;
+      transform: translateY(0) scale(1);
+      transition: opacity 0.22s ease-out, transform 0.36s var(--spring-pop), visibility 0s linear 0s;
+    }
+
+    .mode-segmented {
+      position: relative;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      width: 100%;
+      padding: 4px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid var(--glass-border);
+      flex-shrink: 0;
+    }
+
+    .mode-switch-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: var(--radius-pill);
+      background: var(--pure-white);
+      z-index: 1;
+      pointer-events: none !important;
+      transition: transform 0.36s var(--spring-pop);
+    }
+
+    .mode-seg-btn {
+      position: relative;
+      z-index: 2;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      min-height: 36px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+    }
+    .mode-seg-btn.active {
+      color: var(--ink-dark);
+      font-weight: 700;
+    }
+
+    .drawer-pane { display: flex; flex-direction: column; gap: 11px; width: 100%; }
+    .drawer-sub-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .custom-model-listbox {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 224px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .glass-model-group-header {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 8px 6px 3px;
+    }
+    .glass-model-opt {
+      width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .glass-model-opt:hover { background: rgba(255, 255, 255, 0.095); border-color: rgba(255, 46, 76, 0.44); }
+    .glass-model-opt.selected { background: rgba(255, 46, 76, 0.13); border-color: rgba(255, 46, 76, 0.72); color: var(--pure-white); }
+    .glass-model-opt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+    .glass-model-opt-right { display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0; }
+    .glass-tier-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.075);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-secondary);
+    }
+    .glass-model-opt.selected .glass-tier-tag {
+      background: rgba(255, 46, 76, 0.20);
+      border-color: rgba(255, 46, 76, 0.48);
+      color: var(--pure-white);
+    }
+    .glass-radio-ring {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 255, 255, 0.42);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .glass-radio-ring::after {
+      content: "";
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--red-crimson);
+      opacity: 0;
+      transform: scale(0.3);
+      transition: opacity 0.18s ease, transform 0.28s var(--spring-snappy);
+    }
+    .glass-model-opt.selected .glass-radio-ring { border-color: var(--red-crimson); }
+    .glass-model-opt.selected .glass-radio-ring::after { opacity: 1; transform: scale(1); }
+
+    .fallback-pills-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; width: 100%; }
+    .fallback-pill-btn {
+      min-height: 38px;
+      padding: 6px 8px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fallback-pill-btn.active { background: var(--pure-white); border-color: var(--red-crimson); color: var(--ink-dark); font-weight: 700; }
+
+    .synth-pills-strip { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .synth-pill-btn {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 5px 12px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.065);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .synth-pill-btn.active { background: var(--pure-white); border-color: var(--red-crimson); color: var(--ink-dark); font-weight: 700; }
+
+    .worker-check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 176px; overflow-y: auto; }
+    .worker-check-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+    }
+    .worker-check-item.checked { border-color: rgba(255, 46, 76, 0.68); background: rgba(255, 46, 76, 0.13); color: var(--pure-white); }
+    .worker-check-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .worker-check-box {
+      width: 19px;
+      height: 19px;
+      border-radius: 5px;
+      border: 1.5px solid rgba(255, 255, 255, 0.44);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      color: var(--pure-white);
+    }
+    .worker-check-item.checked .worker-check-box { background: var(--red-crimson); border-color: var(--red-crimson); }
+    .worker-check-box svg { opacity: 0; }
+    .worker-check-item.checked .worker-check-box svg { opacity: 1; }
+    .worker-check-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .worker-prov-badge {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 46, 76, 0.14);
+      border: 1px solid rgba(255, 46, 76, 0.38);
+      color: #FF8A9B;
+      flex-shrink: 0;
+    }
+
+    /* Composer Box */
+    .composer-box {
+      width: 100%;
+      min-height: 56px;
+      border-radius: 26px;
+      padding: 10px 10px 8px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 2px;
+      cursor: text;
+      overflow: visible;
+    }
+    .composer-box:focus-within {
+      border-color: var(--glass-border-focus);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 28px var(--red-glow);
+    }
+
+    #userInput {
+      flex: 0 0 auto;
+      width: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      padding: 8px 0;
+      min-height: 24px;
+      max-height: 160px;
+      resize: none;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--pure-white);
+    }
+    #userInput::placeholder { color: rgba(247, 247, 249, 0.56); }
+
+    .composer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      z-index: 3;
+      cursor: default;
+    }
+
+    #sendBtn {
+      flex-shrink: 0;
+      height: 40px;
+      padding: 0 22px;
+      border-radius: var(--radius-pill);
+      border: none;
+      background: var(--pure-white);
+      color: var(--ink-dark);
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    #sendBtn.is-stop { background: var(--red-crimson); color: #fff; }
+
+    /* Attachments & Library */
+    .attach-wrap { position: relative; flex: none; }
+    .attach-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: rgba(255,255,255,0.08);
+      color: var(--pure-white);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.28s var(--spring-snappy);
+    }
+    .attach-btn[aria-expanded="true"] { transform: rotate(45deg); border-color: rgba(255,46,76,0.68); }
+    .attach-menu {
+      position: fixed;
+      left: 8px;
+      bottom: 80px;
+      min-width: 210px;
+      padding: 6px;
+      border-radius: 16px;
+      background: #0E0E13;
+      border: 1px solid rgba(255,46,76,0.34);
+      box-shadow: 0 18px 44px rgba(0,0,0,0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(8px) scale(0.96);
+      transform-origin: bottom left;
+      transition: opacity 0.18s ease, transform 0.28s var(--spring-pop), visibility 0s linear 0.28s;
+      z-index: 60;
+    }
+    .attach-menu.open { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+    .attach-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 44px;
+      padding: 0 12px;
+      border: none;
+      border-radius: 11px;
+      background: transparent;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+    }
+    .attach-item:hover { background: rgba(255,46,76,0.14); }
+    .attach-item svg { flex-shrink: 0; color: var(--red-crimson); }
+    .attach-tray { padding: 0 0 8px; }
+    .attach-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .msg-bubble .attach-chips { margin-top: 8px; }
+    .attach-chip {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      max-width: 100%;
+      min-height: 52px;
+      border-radius: 12px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid var(--glass-border);
+      overflow: hidden;
+    }
+    .attach-chip img { width: 52px; height: 52px; object-fit: cover; display: block; }
+    .attach-chip span { padding: 0 34px 0 12px; font-size: 12.5px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .attach-remove {
+      position: absolute;
+      top: 3px;
+      right: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(0,0,0,0.72);
+      color: #fff;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    .lib-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 54;
+      background: rgba(0,0,0,0.7);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s ease, visibility 0s linear 0.25s;
+    }
+    .lib-backdrop.open { opacity: 1; visibility: visible; transition-delay: 0s; }
+    .lib-sheet {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 55;
+      margin: 0 auto;
+      width: min(600px, 100%);
+      height: min(80dvh, 680px);
+      display: flex;
+      flex-direction: column;
+      background: #0E0E13;
+      border: 1px solid rgba(255,46,76,0.34);
+      border-bottom: none;
+      border-radius: 22px 22px 0 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      transform: translateY(105%);
+      visibility: hidden;
+      transition: transform 0.34s var(--spring-settle), visibility 0s linear 0.34s;
+    }
+    .lib-sheet.open { transform: none; visibility: visible; transition-delay: 0s; }
+    .lib-head { display: flex; align-items: center; justify-content: space-between; padding: 12px 14px 8px 18px; }
+    .lib-head h2 { font-size: 15px; font-weight: 700; color: var(--pure-white); }
+    .lib-tabs { display: flex; gap: 6px; padding: 0 14px 10px; }
+    .lib-tabs button {
+      flex: 1;
+      min-height: 40px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.06);
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .lib-tabs button.active { background: var(--pure-white); color: var(--ink-dark); border-color: var(--pure-white); }
+    .lib-count { font-family: var(--font-mono); font-size: 11px; opacity: 0.7; margin-left: 4px; }
+    .lib-body { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: 4px 14px 12px; }
+    .lib-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+    .lib-cell { position: relative; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: rgba(255,255,255,0.06); }
+    .lib-thumb { width: 100%; height: 100%; padding: 0; border: none; background: none; cursor: zoom-in; display: block; }
+    .lib-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .lib-cell .lib-del { position: absolute; top: 4px; right: 4px; }
+    .lib-row { display: flex; align-items: center; gap: 8px; padding: 10px 12px; margin-bottom: 6px; border-radius: 14px; background: rgba(255,255,255,0.06); border: 1px solid var(--glass-border); }
+    .lib-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; color: var(--text-primary); text-decoration: none; font-size: 13.5px; font-weight: 600; }
+    .lib-main > span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lib-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
+    .lib-del, .lib-act { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.1); color: #fff; font-size: 12px; cursor: pointer; }
+    .lib-empty { text-align: center; color: var(--text-secondary); font-size: 13.5px; padding: 44px 16px; }
+    .lib-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px 12px; border-top: 1px solid rgba(255,46,76,0.2); }
+    .lib-note { font-size: 11.5px; color: var(--text-secondary); }
+    .lib-preview { position: fixed; inset: 0; z-index: 65; background: rgba(0,0,0,0.92); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; opacity: 0; visibility: hidden; }
+    .lib-preview.open { opacity: 1; visibility: visible; }
+    .lib-preview img { max-width: 100%; max-height: 100%; border-radius: 10px; }
+
+    .toast {
+      position: fixed;
+      top: 68px;
+      left: 50%;
+      transform: translate(-50%, -10px) scale(0.96);
+      z-index: 80;
+      background: rgba(10, 10, 14, 0.96);
+      border: 1px solid rgba(255, 46, 76, 0.58);
+      color: var(--pure-white);
+      padding: 9px 16px;
+      border-radius: var(--radius-pill);
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.80);
+      opacity: 0;
+      pointer-events: none !important;
+      white-space: nowrap;
+      transition: opacity 0.22s ease, transform 0.32s var(--spring-pop);
+    }
+    .toast.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+    @media (max-width: 860px) {
+      .sidebar {
+        position: fixed;
+        inset: 0 auto 0 0;
+        width: min(340px, 88vw);
+        min-width: min(340px, 88vw);
+        z-index: 45;
+        background: #0A0A0E;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        transform: translateX(0);
+        visibility: visible;
+        transition: transform 0.36s var(--spring-pop), visibility 0s linear 0s;
+      }
+      .sidebar.collapsed {
+        transform: translateX(-105%);
+        visibility: hidden;
+        pointer-events: none !important;
+        width: min(340px, 88vw);
+        min-width: min(340px, 88vw);
+        transition: transform 0.28s var(--spring-settle), visibility 0s linear 0.28s;
+      }
+      .sidebar-inner {
+        width: 100%;
+        min-width: 100%;
+        opacity: 1 !important;
+        transform: none !important;
+      }
+      .api-key-input, .glass-textarea, #userInput { font-size: 16px !important; }
+      .starter-grid, .worker-check-grid { grid-template-columns: 1fr; }
+      .msg-row.user .msg-bubble { max-width: 92%; }
+    }
+
+    @media (max-width: 600px) {
+      .topbar { gap: 8px; padding: 6px 12px; }
+      .topbar-left { flex: 1 1 auto; gap: 8px; }
+      #openApiBtn > span:not(.api-btn-icon):not(.api-btn-badge) { display: none; }
+      .status-pill { flex: 1 1 0; max-width: none; }
+      .topbar-right .btn { width: 44px; min-width: 44px; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="redAmbientCanvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+    <!-- ======================================================================
+         LEFT SIDEBAR: TOP (NEW CHAT + CONFIG/API), MIDDLE (ARCHIVE), BOTTOM (GOOGLE AUTH)
+         ====================================================================== -->
+    <aside class="sidebar" id="sidebar" aria-label="Thanh điều hướng và lưu trữ Acrux">
+      <div class="sidebar-inner">
+        <div class="sidebar-header">
+          <div class="brand-mark" aria-label="Acrux Studio">
+            <span class="brand-beacon" aria-hidden="true"></span>
+            <span class="brand-wordmark">
+              <span class="brand-a">A</span><span class="brand-rest">CRUX STUDIO</span>
+            </span>
+          </div>
+          <button type="button" class="btn btn-ghost btn-icon" id="closeSidebarBtn" aria-label="Đóng thanh bên">✕</button>
+        </div>
+
+        <!-- TOP CONTROLS: NEW CHAT + UNIFIED COLLAPSIBLE CONFIG & API -->
+        <div class="sidebar-top-controls">
+          <button type="button" class="btn btn-white" id="newChatBtn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Đoạn chat mới</span>
+          </button>
+
+          <button type="button" class="btn" id="toggleConfigPanelBtn" aria-expanded="false" aria-controls="configAccordionBody">
+            <span class="cfg-toggle-left">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Cấu hình &amp; API</span>
+            </span>
+            <svg class="cfg-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+
+          <!-- Collapsible Unified Panel: API Keys + Context + System Prompt -->
+          <div class="config-drawer-body hidden" id="configAccordionBody">
+            <!-- API Keys -->
+            <section class="section-card liquid-glass" aria-labelledby="secKeysHeading">
+              <div class="specular-layer" aria-hidden="true"></div>
+              <div class="panel-card-head">
+                <h2 class="panel-card-title" id="secKeysHeading">Khóa API Đa hãng</h2>
+                <button type="button" class="btn btn-ghost btn-sm" id="syncModelsBtn">Đồng bộ model</button>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="geminiKey">
+                  <span class="key-label-left">
+                    <span class="key-status-dot" id="dot-geminiKey"></span>
+                    <span>Gemini (Tùy chọn)</span>
+                  </span>
+                  <span class="field-hint">AIzaSy...</span>
+                </label>
+                <div class="key-capsule" id="capsule-geminiKey">
+                  <input type="password" class="api-key-input" id="geminiKey" placeholder="Mặc định dùng Proxy..." autocomplete="off" spellcheck="false" />
+                  <button type="button" class="key-mini-btn" data-toggle-key="geminiKey">Hiện</button>
+                  <button type="button" class="key-mini-btn" data-paste-key="geminiKey">Dán</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="groqKey">
+                  <span class="key-label-left">
+                    <span class="key-status-dot" id="dot-groqKey"></span>
+                    <span>Groq (Tùy chọn)</span>
+                  </span>
+                  <span class="field-hint">gsk_...</span>
+                </label>
+                <div class="key-capsule" id="capsule-groqKey">
+                  <input type="password" class="api-key-input" id="groqKey" placeholder="Mặc định dùng Proxy..." autocomplete="off" spellcheck="false" />
+                  <button type="button" class="key-mini-btn" data-toggle-key="groqKey">Hiện</button>
+                  <button type="button" class="key-mini-btn" data-paste-key="groqKey">Dán</button>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="openrouterKey">
+                  <span class="key-label-left">
+                    <span class="key-status-dot" id="dot-openrouterKey"></span>
+                    <span>OpenRouter (Tùy chọn)</span>
+                  </span>
+                  <span class="field-hint">sk-or-...</span>
+                </label>
+                <div class="key-capsule" id="capsule-openrouterKey">
+                  <input type="password" class="api-key-input" id="openrouterKey" placeholder="Mặc định dùng Proxy..." autocomplete="off" spellcheck="false" />
+                  <button type="button" class="key-mini-btn" data-toggle-key="openrouterKey">Hiện</button>
+                  <button type="button" class="key-mini-btn" data-paste-key="openrouterKey">Dán</button>
+                </div>
+              </div>
+            </section>
+
+            <!-- Personalization -->
+            <section class="section-card liquid-glass" aria-labelledby="secPersHeading">
+              <div class="specular-layer" aria-hidden="true"></div>
+              <div class="panel-card-head">
+                <h2 class="panel-card-title" id="secPersHeading">Cá nhân hóa</h2>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="contextBox">
+                  <span>Thông tin nền cố định</span>
+                  <span class="field-hint">Đồng bộ tài khoản</span>
+                </label>
+                <textarea id="contextBox" class="glass-textarea" maxlength="2000" placeholder="Nhập thông tin nền cố định (tên, dự án, phong cách trả lời)..."></textarea>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="systemPrompt">
+                  <span>System Prompt</span>
+                  <span class="field-hint">Chỉ dẫn hệ thống</span>
+                </label>
+                <textarea id="systemPrompt" class="glass-textarea" maxlength="3000"></textarea>
+              </div>
+
+              <div class="cfg-actions-grid">
+                <button type="button" class="btn btn-white btn-sm" id="saveConfig">Lưu &amp; Đồng bộ</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="exportChatBtn">Xuất .md</button>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- MIDDLE SECTION: STORED CHAT SESSIONS -->
+        <div class="sidebar-sessions-wrap">
+          <div class="sessions-header">
+            <span class="sessions-label">Lưu trữ đoạn chat</span>
+            <span class="sync-pill" id="storageSyncBadge">Trên máy</span>
+          </div>
+          <div class="session-list" id="sessionList" role="list" aria-label="Danh sách đoạn chat đã lưu"></div>
+        </div>
+
+        <!-- BOTTOM SECTION: GOOGLE ACCOUNT AUTH -->
+        <div class="sidebar-account-footer">
+          <!-- Logged Out View -->
+          <div id="loggedOutBox">
+            <button type="button" class="google-login-btn" id="googleLoginBtn">
+              <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+                <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/>
+                <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/>
+              </svg>
+              <span>Đăng nhập với Google</span>
+            </button>
+            <p class="account-hint">Lưu lịch sử chat riêng &amp; đồng bộ mọi thiết bị</p>
+          </div>
+
+          <!-- Logged In View -->
+          <div id="loggedInBox" class="hidden">
+            <div class="user-profile-card">
+              <div class="user-profile-left">
+                <div class="user-avatar" id="userAvatarBox">A</div>
+                <div class="user-meta">
+                  <span class="user-name" id="userDisplayName">Người dùng Acrux</span>
+                  <span class="user-email" id="userEmailText">user@gmail.com</span>
+                </div>
+              </div>
+              <button type="button" id="logoutBtn" title="Đăng xuất">Thoát</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ======================================================================
+         MAIN WORKSPACE
+         ====================================================================== -->
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" id="openApiBtn" aria-expanded="false" aria-controls="sidebar" aria-label="Mở hoặc đóng thanh bên">
+            <span class="api-btn-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"></line>
+                <line x1="3" y1="12" x2="21" y2="12"></line>
+                <line x1="3" y1="18" x2="21" y2="18"></line>
+              </svg>
+            </span>
+            <span>Lịch sử</span>
+            <span class="api-btn-badge live" id="apiStatusBadge">
+              <span class="api-btn-dot" aria-hidden="true"></span>
+              <span id="apiStatusBadgeText">Đã kết nối</span>
+            </span>
+          </button>
+
+          <div class="status-pill" role="status" aria-live="polite">
+            <span class="status-dot" id="statusDot"></span>
+            <span id="modelStatus">Sẵn sàng · Gemini 4 Hydrogen</span>
+          </div>
+        </div>
+
+        <div class="topbar-right">
+          <button type="button" class="btn btn-ghost btn-sm" id="libraryBtn" aria-haspopup="dialog" aria-label="Ảnh, link và tệp đã gửi">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="stream-viewport" id="viewport">
+        <div class="stream-column" id="messages"></div>
+      </div>
+
+      <div class="composer-dock">
+        <div class="composer-wrapper" id="composerWrapper">
+          <div id="modelExpandDrawer" role="region" aria-label="Chọn chế độ và mô hình AI">
+            <div class="mode-segmented" role="tablist" aria-label="Chế độ vận hành">
+              <span class="mode-switch-thumb" id="modeSwitchThumb" aria-hidden="true"></span>
+              <button type="button" class="mode-seg-btn active" id="tabSingleMode" role="tab" aria-selected="true">Đơn + Dự phòng</button>
+              <button type="button" class="mode-seg-btn" id="tabEnsembleMode" role="tab" aria-selected="false">Hợp nhất Đa AI</button>
+            </div>
+
+            <div id="singleConfigPane" class="drawer-pane">
+              <div>
+                <span class="drawer-sub-label" id="customModelListLabel">MÔ HÌNH CHÍNH (1 CHẠM ĐỂ CHỌN)</span>
+                <div class="custom-model-listbox" id="customModelList" role="listbox" aria-labelledby="customModelListLabel"></div>
+              </div>
+              <div>
+                <span class="drawer-sub-label" id="fallbackPillsLabel">CHIẾN LƯỢC DỰ PHÒNG KHI QUÁ TẢI</span>
+                <div class="fallback-pills-row" id="fallbackPills" role="radiogroup" aria-labelledby="fallbackPillsLabel">
+                  <button type="button" class="fallback-pill-btn active" role="radio" aria-checked="true" data-fallback="smart">Cùng hãng trước</button>
+                  <button type="button" class="fallback-pill-btn" role="radio" aria-checked="false" data-fallback="cross">Đa hãng ngay</button>
+                  <button type="button" class="fallback-pill-btn" role="radio" aria-checked="false" data-fallback="speed">Tốc độ cao</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="ensembleConfigPane" class="drawer-pane hidden">
+              <div>
+                <span class="drawer-sub-label" id="synthPillsLabel">MODEL TỔNG HỢP TỐI ƯU</span>
+                <div class="synth-pills-strip" id="synthesizerPills" role="radiogroup" aria-labelledby="synthPillsLabel"></div>
+              </div>
+              <div>
+                <span class="drawer-sub-label" id="workerCountHint">CHỌN 2–4 MODEL CHẠY SONG SONG (ĐÃ CHỌN: 3)</span>
+                <div class="worker-check-grid" id="workerList"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="composer-box liquid-glass" id="composerBox">
+            <div class="specular-layer" aria-hidden="true"></div>
+            <div class="attach-tray hidden" id="attachTray"></div>
+            <textarea id="userInput" rows="1" placeholder="Nhập câu hỏi hoặc yêu cầu..."></textarea>
+            <div class="composer-actions">
+              <div class="attach-wrap">
+                <button type="button" class="attach-btn" id="attachBtn" aria-label="Đính kèm" aria-haspopup="menu" aria-expanded="false" aria-controls="attachMenu">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                </button>
+                <div class="attach-menu" id="attachMenu" role="menu" aria-label="Đính kèm">
+                  <button type="button" class="attach-item" role="menuitem" data-attach="image"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>Tải ảnh lên</button>
+                  <button type="button" class="attach-item" role="menuitem" data-attach="file"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>Tải tệp lên</button>
+                  <button type="button" class="attach-item" role="menuitem" data-attach="camera"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3z"/><circle cx="12" cy="13" r="3"/></svg>Chụp ảnh</button>
+                </div>
+              </div>
+              <button type="button" class="liquid-glass" id="modelSummaryBar" aria-expanded="false" aria-controls="modelExpandDrawer">
+                <span class="specular-layer" aria-hidden="true"></span>
+                <span class="summary-left">
+                  <span class="summary-active-dot" aria-hidden="true"></span>
+                  <span id="modelSummaryText">Gemini 4 Hydrogen</span>
+                </span>
+                <span class="summary-chevron" id="summaryChevron" aria-hidden="true">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </span>
+              </button>
+              <button type="button" id="sendBtn">Gửi</button>
+            </div>
+            <input type="file" id="pickImage" accept="image/*" multiple hidden />
+            <input type="file" id="pickFile" accept=".pdf,.txt,.md,.csv,.json,.xml,.html,.js,.py,.sql,.log,text/*" multiple hidden />
+            <input type="file" id="pickCamera" accept="image/*" capture="environment" hidden />
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">Thông báo</div>
+  <div class="lib-backdrop" id="libBackdrop"></div>
+  <section class="lib-sheet" id="libSheet" role="dialog" aria-modal="true" aria-labelledby="libTitle" aria-hidden="true">
+    <header class="lib-head">
+      <h2 id="libTitle">Ảnh, link &amp; tệp đã gửi</h2>
+      <button type="button" class="btn btn-ghost btn-icon" id="libClose" aria-label="Đóng">✕</button>
+    </header>
+    <div class="lib-tabs" role="tablist" aria-label="Loại nội dung">
+      <button type="button" role="tab" data-lib-tab="image">Ảnh <span class="lib-count">0</span></button>
+      <button type="button" role="tab" data-lib-tab="link">Link <span class="lib-count">0</span></button>
+      <button type="button" role="tab" data-lib-tab="file">Tệp <span class="lib-count">0</span></button>
+    </div>
+    <div class="lib-body" id="libBody"></div>
+    <footer class="lib-foot">
+      <p class="lib-note hidden" id="libNote">Trình duyệt hiện không cho lưu lâu dài, nên kho này chỉ giữ đến khi bạn đóng trang.</p>
+      <button type="button" class="btn btn-ghost btn-sm" id="libClearBtn">Xóa tất cả trong tab</button>
+    </footer>
+  </section>
+  <div class="lib-preview" id="libPreview"><img alt="" /></div>
+
+  <script>
+    'use strict';
+
+    /* ==========================================================================
+       0. SUPABASE & PROXY CONFIGURATION
+       ========================================================================== */
+    const SUPABASE_URL = 'https://oavqraiqrgjlzhrhxnsi.supabase.co';
+    const SUPABASE_ANON_KEY = 'sb_publishable_iikNOEEGy3vOPXqlXEkwsA_iM4uEGA-';
+    const ACRUX_PROXY_URL = 'https://acrux-proxy.nhanbui369092.workers.dev';
+    const USE_SHARED_PROXY = true;
+
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+      : null;
+
+    /* ==========================================================================
+       1. SANDBOX-PROOF STORAGE ADAPTER
+       ========================================================================== */
+    const createSafeStorage = (() => {
+      const ramMap = new Map();
+      const probe = (type) => {
+        try {
+          const st = type === 'session' ? window.sessionStorage : window.localStorage;
+          const k = '__acrux_probe__';
+          st.setItem(k, '1');
+          st.removeItem(k);
+          return st;
+        } catch {
+          return null;
+        }
+      };
+      const localStore = probe('local');
+      const sessionStore = probe('session');
+
+      return {
+        read(kind, key, fallback = '') {
+          const composite = `${kind}:${key}`;
+          try {
+            const st = kind === 'session' ? sessionStore : localStore;
+            if (st) {
+              const val = st.getItem(key);
+              return val !== null ? val : fallback;
+            }
+          } catch {}
+          return ramMap.has(composite) ? ramMap.get(composite) : fallback;
+        },
+        write(kind, key, val) {
+          const composite = `${kind}:${key}`;
+          ramMap.set(composite, String(val));
+          try {
+            const st = kind === 'session' ? sessionStore : localStore;
+            if (st) st.setItem(key, String(val));
+            return true;
+          } catch {
+            return false;
+          }
+        },
+        remove(kind, key) {
+          const composite = `${kind}:${key}`;
+          ramMap.delete(composite);
+          try {
+            const st = kind === 'session' ? sessionStore : localStore;
+            if (st) st.removeItem(key);
+          } catch {}
+        }
+      };
+    })();
+
+    const readStore = (kind, key, fallback = '') => createSafeStorage.read(kind, key, fallback);
+    const writeStore = (kind, key, val) => createSafeStorage.write(kind, key, val);
+    const removeStore = (kind, key) => createSafeStorage.remove(kind, key);
+
+    /* ==========================================================================
+       2. LINKED ABORT SIGNAL HELPER
+       ========================================================================== */
+    function createLinkedSignal(parentSignal, timeoutMs) {
+      const controller = new AbortController();
+      let timerId = null;
+
+      const onParentAbort = () => {
+        controller.abort(parentSignal.reason || new DOMException('Aborted', 'AbortError'));
+      };
+
+      if (parentSignal) {
+        if (parentSignal.aborted) {
+          onParentAbort();
+          return { signal: controller.signal, cleanup: () => {} };
+        }
+        parentSignal.addEventListener('abort', onParentAbort, { once: true });
+      }
+
+      if (typeof timeoutMs === 'number' && timeoutMs > 0) {
+        timerId = setTimeout(() => {
+          controller.abort(new DOMException('Request timeout', 'TimeoutError'));
+        }, timeoutMs);
+      }
+
+      const cleanup = () => {
+        if (timerId !== null) clearTimeout(timerId);
+        if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+      };
+
+      return { signal: controller.signal, cleanup };
+    }
+
+    /* ==========================================================================
+       3. CRIMSON RED AMBIENT SILK & ORBS ANIMATED CANVAS
+       ========================================================================== */
+    (function initRedAmbientCanvas() {
+      try {
+        const canvas = document.getElementById('redAmbientCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let width = 0, height = 0, rafId = null;
+        const startTime = performance.now();
+        const pointer = { x: 0.35, y: 0.65, tx: 0.35, ty: 0.65 };
+
+        const orbs = [
+          { bx: 0.18, by: 0.25, rx: 0.14, ry: 0.11, speed: 0.00036, phase: 0.0, radius: 0.48, color: 'rgba(185, 28, 28, 0.38)' },
+          { bx: 0.78, by: 0.60, rx: 0.17, ry: 0.14, speed: 0.00029, phase: 2.1, radius: 0.50, color: 'rgba(255, 46, 76, 0.28)' },
+          { bx: 0.48, by: 0.86, rx: 0.21, ry: 0.09, speed: 0.00042, phase: 4.2, radius: 0.44, color: 'rgba(220, 38, 38, 0.24)' }
+        ];
+
+        function resize() {
+          width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 360);
+          height = Math.max(1, window.innerHeight || document.documentElement.clientHeight || 640);
+          const dpr = Math.min(window.devicePixelRatio || 1, width <= 860 ? 1.5 : 2);
+          canvas.width = Math.floor(width * dpr);
+          canvas.height = Math.floor(height * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          if (reducedMotion) draw(0);
+        }
+
+        window.addEventListener('resize', resize, { passive: true });
+        window.addEventListener('pointermove', (e) => {
+          if (width > 0 && height > 0) {
+            pointer.tx = e.clientX / width;
+            pointer.ty = e.clientY / height;
+          }
+        }, { passive: true });
+
+        function draw(elapsed) {
+          pointer.x += (pointer.tx - pointer.x) * 0.04;
+          pointer.y += (pointer.ty - pointer.y) * 0.04;
+
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.fillStyle = '#050507';
+          ctx.fillRect(0, 0, width, height);
+
+          ctx.globalCompositeOperation = 'lighter';
+          const maxDim = Math.max(width, height);
+
+          for (let i = 0; i < orbs.length; i++) {
+            const orb = orbs[i];
+            const t = elapsed * orb.speed + orb.phase;
+            const cx = (orb.bx + Math.cos(t) * orb.rx + (pointer.x - 0.5) * 0.14) * width;
+            const cy = (orb.by + Math.sin(t * 1.15) * orb.ry + (pointer.y - 0.5) * 0.14) * height;
+            const r = maxDim * orb.radius;
+
+            const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+            grad.addColorStop(0, orb.color);
+            grad.addColorStop(0.55, 'rgba(153, 27, 27, 0.08)');
+            grad.addColorStop(1, 'rgba(5, 5, 7, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          const ribbons = [
+            { baseY: 0.30, amp: 34, freq: 0.0022, speed: 0.00055, phase: 0.6, lw: 1.7, alpha: 0.32, c1: '#991B1B', c2: '#FF2E4C' },
+            { baseY: 0.84, amp: 30, freq: 0.0025, speed: 0.00080, phase: 0.0, lw: 2.1, alpha: 0.44, c1: '#DC2626', c2: '#FF2E4C' },
+            { baseY: 0.76, amp: 24, freq: 0.0031, speed: 0.00062, phase: 1.9, lw: 1.5, alpha: 0.34, c1: '#EF4444', c2: '#FFFFFF' },
+            { baseY: 0.58, amp: 38, freq: 0.0018, speed: 0.00048, phase: 3.3, lw: 1.4, alpha: 0.22, c1: '#7F1D1D', c2: '#DC2626' }
+          ];
+
+          const step = width <= 860 ? 22 : 16;
+          for (let i = 0; i < ribbons.length; i++) {
+            const rb = ribbons[i];
+            const t = elapsed * rb.speed + rb.phase;
+            const yc = height * rb.baseY + (pointer.y - 0.5) * 26;
+
+            const grad = ctx.createLinearGradient(0, yc - rb.amp, width, yc + rb.amp);
+            grad.addColorStop(0, 'rgba(153, 27, 27, 0)');
+            grad.addColorStop(0.2, rb.c1);
+            grad.addColorStop(0.5, rb.c2);
+            grad.addColorStop(0.8, rb.c1);
+            grad.addColorStop(1, 'rgba(153, 27, 27, 0)');
+
+            ctx.save();
+            ctx.globalAlpha = rb.alpha;
+            ctx.strokeStyle = grad;
+            ctx.lineWidth = rb.lw;
+            ctx.beginPath();
+            for (let x = 0; x <= width + step; x += step) {
+              const y = yc + Math.sin(x * rb.freq + t) * rb.amp + Math.cos(x * rb.freq * 0.55 - t * 0.8) * (rb.amp * 0.45);
+              if (x === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        function loop(now) {
+          if (document.hidden || reducedMotion) { rafId = null; return; }
+          draw(now - startTime);
+          rafId = requestAnimationFrame(loop);
+        }
+
+        function start() {
+          if (reducedMotion) { draw(0); return; }
+          if (!rafId && !document.hidden) rafId = requestAnimationFrame(loop);
+        }
+
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden && rafId) { cancelAnimationFrame(rafId); rafId = null; }
+          else start();
+        });
+
+        resize();
+        start();
+      } catch {}
+    })();
+
+    document.addEventListener('pointermove', (e) => {
+      const glassEl = e.target && e.target.closest ? e.target.closest('.liquid-glass') : null;
+      if (!glassEl) return;
+      const rect = glassEl.getBoundingClientRect();
+      glassEl.style.setProperty('--gx', `${e.clientX - rect.left}px`);
+      glassEl.style.setProperty('--gy', `${e.clientY - rect.top}px`);
+    }, { passive: true });
+
+    /* ==========================================================================
+       4. STORAGE KEYS & MODEL CATALOG
+       ========================================================================== */
+    const KEYS = {
+      GEMINI: 'aether_key_gemini',
+      GROQ: 'aether_key_groq',
+      OR: 'aether_key_openrouter',
+      MODE: 'aether_run_mode',
+      PRIMARY: 'aether_primary_model',
+      FALLBACK: 'aether_fallback_strat',
+      WORKERS: 'aether_ensemble_workers',
+      SYNTH: 'aether_ensemble_synth',
+      CONTEXT: 'aether_user_context',
+      PERSONA: 'aether_system_persona',
+      HISTORY: 'aether_chat_history_v11',
+      DISCOVERED: 'aether_discovered_models_v11',
+      SESSIONS: 'acrux_saved_sessions_v2',
+      ACTIVE_SESSION: 'acrux_active_session_v2'
+    };
+
+    const MAX_STORED_MESSAGES = 40;
+    const MAX_CONTEXT_CHARS = 18000;
+    const REQUEST_TIMEOUT_MS = 35000;
+    const STREAM_IDLE_TIMEOUT_MS = 25000;
+
+    const DEFAULT_CATALOG = [
+      { provider: 'gemini', id: 'gemini-4-hydrogen', cleanName: 'Gemini 4 Hydrogen', tier: 'balanced', tierTag: 'Mặc định' },
+      { provider: 'gemini', id: 'gemini-4-neon', cleanName: 'Gemini 4 Neon', tier: 'pro', tierTag: 'Tư duy sâu' },
+      { provider: 'gemini', id: 'gemini-4-carbon', cleanName: 'Gemini 4 Carbon', tier: 'pro', tierTag: 'Tư duy sâu' },
+      { provider: 'gemini', id: 'gemini-3.8-flash', cleanName: 'Gemini 3.8 Flash', tier: 'speed', tierTag: 'Siêu tốc' },
+      { provider: 'gemini', id: 'gemini-3.5-flash-lite', cleanName: 'Gemini 3.5 Flash-Lite', tier: 'speed', tierTag: 'Siêu tốc' },
+      { provider: 'groq', id: 'openai/gpt-oss-120b', cleanName: 'GPT-OSS 120B', tier: 'pro', tierTag: 'Tư duy sâu' },
+      { provider: 'groq', id: 'qwen/qwen3.8-27b', cleanName: 'Qwen 3.8 27B', tier: 'speed', tierTag: 'Siêu tốc' },
+      { provider: 'groq', id: 'llama-3.3-70b-versatile', cleanName: 'Llama 3.3 70B', tier: 'balanced', tierTag: 'Siêu tốc' },
+      { provider: 'groq', id: 'llama-3.1-8b-instant', cleanName: 'Llama 3.1 8B Instant', tier: 'speed', tierTag: 'Siêu tốc' },
+      { provider: 'openrouter', id: 'nvidia/nemotron-3-ultra-550b-a55b:free', cleanName: 'Nemotron 3 Ultra', tier: 'pro', tierTag: 'Free' },
+      { provider: 'openrouter', id: 'google/gemma-4-26b-a4b-it:free', cleanName: 'Gemma 4 26B', tier: 'balanced', tierTag: 'Free' }
+    ];
+
+    const NON_TEXT_REGEX = /tts|audio|image|imagen|veo|embedding|whisper|guard|live|transcribe|lyria|omni/i;
+
+    /* ==========================================================================
+       5. DOM REFERENCES & APPLICATION STATE
+       ========================================================================== */
+    const sidebar = document.getElementById('sidebar');
+    const sidebarOverlay = document.getElementById('sidebarOverlay');
+    const openApiBtn = document.getElementById('openApiBtn');
+    const apiStatusBadge = document.getElementById('apiStatusBadge');
+    const apiStatusBadgeText = document.getElementById('apiStatusBadgeText');
+    const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+
+    const newChatBtn = document.getElementById('newChatBtn');
+    const toggleConfigPanelBtn = document.getElementById('toggleConfigPanelBtn');
+    const configAccordionBody = document.getElementById('configAccordionBody');
+    const sessionListEl = document.getElementById('sessionList');
+    const storageSyncBadge = document.getElementById('storageSyncBadge');
+
+    const loggedOutBox = document.getElementById('loggedOutBox');
+    const loggedInBox = document.getElementById('loggedInBox');
+    const googleLoginBtn = document.getElementById('googleLoginBtn');
+    const logoutBtn = document.getElementById('logoutBtn');
+    const userAvatarBox = document.getElementById('userAvatarBox');
+    const userDisplayName = document.getElementById('userDisplayName');
+    const userEmailText = document.getElementById('userEmailText');
+
+    const geminiKeyInput = document.getElementById('geminiKey');
+    const groqKeyInput = document.getElementById('groqKey');
+    const openrouterKeyInput = document.getElementById('openrouterKey');
+    const syncModelsBtn = document.getElementById('syncModelsBtn');
+    const contextBoxInput = document.getElementById('contextBox');
+    const systemPromptInput = document.getElementById('systemPrompt');
+
+    const statusDot = document.getElementById('statusDot');
+    const modelStatus = document.getElementById('modelStatus');
+    const viewportDiv = document.getElementById('viewport');
+    const messagesDiv = document.getElementById('messages');
+
+    const composerWrapper = document.getElementById('composerWrapper');
+    const modelSummaryBar = document.getElementById('modelSummaryBar');
+    const modelSummaryText = document.getElementById('modelSummaryText');
+    const modelExpandDrawer = document.getElementById('modelExpandDrawer');
+
+    const modeSwitchThumb = document.getElementById('modeSwitchThumb');
+    const tabSingleMode = document.getElementById('tabSingleMode');
+    const tabEnsembleMode = document.getElementById('tabEnsembleMode');
+    const singleConfigPane = document.getElementById('singleConfigPane');
+    const ensembleConfigPane = document.getElementById('ensembleConfigPane');
+    const customModelList = document.getElementById('customModelList');
+    const fallbackPills = document.getElementById('fallbackPills');
+    const synthesizerPills = document.getElementById('synthesizerPills');
+    const workerCountHint = document.getElementById('workerCountHint');
+    const workerList = document.getElementById('workerList');
+
+    const composerBox = document.getElementById('composerBox');
+    const userInput = document.getElementById('userInput');
+    const sendBtn = document.getElementById('sendBtn');
+    const toast = document.getElementById('toast');
+
+    let catalog = [...DEFAULT_CATALOG];
+    let runMode = 'single';
+    let selectedPrimaryModel = 'gemini::gemini-4-hydrogen';
+    let selectedFallbackStrat = 'smart';
+    let selectedSynthesizer = 'gemini::gemini-4-neon';
+    let activeSingleOverrideName = null;
+    let selectedWorkers = new Set([
+      'gemini::gemini-4-hydrogen',
+      'groq::qwen/qwen3.8-27b',
+      'openrouter::nvidia/nemotron-3-ultra-550b-a55b:free'
+    ]);
+    let isGenerating = false;
+    let activeAbortController = null;
+    let currentSessionId = 0;
+    let drawerCascadeTimer = null;
+
+    // Multi-session & Cloud Auth State
+    let currentUser = null;
+    let savedSessions = [];
+    let activeArchiveId = null;
+    let chatHistory = [];
+
+    /* ==========================================================================
+       6. HELPERS & MODEL NAME FORMATTING
+       ========================================================================== */
+    const sleep = (ms, signal) => new Promise((resolve, reject) => {
+      if (signal && signal.aborted) return reject(new DOMException('Aborted', 'AbortError'));
+      const t = setTimeout(resolve, ms);
+      if (signal) {
+        signal.addEventListener('abort', () => {
+          clearTimeout(t);
+          reject(new DOMException('Aborted', 'AbortError'));
+        }, { once: true });
+      }
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2600);
+    }
+
+    function setStatus(text, state = 'idle') {
+      modelStatus.textContent = text;
+      statusDot.className = 'status-dot';
+      if (state === 'busy') statusDot.classList.add('busy');
+      if (state === 'fallback') statusDot.classList.add('fallback');
+      if (state === 'error') statusDot.classList.add('error');
+    }
+
+    function getProviderKey(provider) {
+      if (provider === 'gemini') return geminiKeyInput.value.replace(/\s+/g, '');
+      if (provider === 'groq') return groqKeyInput.value.replace(/\s+/g, '');
+      if (provider === 'openrouter') return openrouterKeyInput.value.replace(/\s+/g, '');
+      return '';
+    }
+
+    function hasAnyKey() {
+      if (USE_SHARED_PROXY) return true;
+      return Boolean(getProviderKey('gemini') || getProviderKey('groq') || getProviderKey('openrouter'));
+    }
+
+    function makeKey(provider, id) {
+      return `${provider}::${id}`;
+    }
+
+    function parseKey(composite) {
+      const idx = composite.indexOf('::');
+      return idx === -1
+        ? { provider: 'gemini', id: composite }
+        : { provider: composite.slice(0, idx), id: composite.slice(idx + 2) };
+    }
+
+    function sanitizeCleanModelName(raw) {
+      return String(raw || '')
+        .replace(/^models\//i, '')
+        .replace(/^(gemini|groq|openrouter)\s*[·:\-/]\s*/i, '')
+        .replace(/^[^/]+\//, '')
+        .replace(/:free$/i, '')
+        .replace(/\s*\((free|mặc định|groq|openrouter)\)\s*/gi, '')
+        .trim();
+    }
+
+    function getCleanModelName(modelOrComposite) {
+      if (!modelOrComposite) return 'Gemini 4 Hydrogen';
+      if (typeof modelOrComposite === 'object') {
+        if (modelOrComposite.cleanName) return modelOrComposite.cleanName;
+        const found = catalog.find((c) => c.provider === modelOrComposite.provider && c.id === modelOrComposite.id);
+        return found ? found.cleanName : sanitizeCleanModelName(modelOrComposite.id);
+      }
+      const parsed = parseKey(modelOrComposite);
+      const found = catalog.find((c) => c.provider === parsed.provider && c.id === parsed.id);
+      return found ? found.cleanName : sanitizeCleanModelName(parsed.id);
+    }
+
+    function updateModelSummaryPill() {
+      if (runMode === 'ensemble') {
+        modelSummaryText.textContent = 'Hội đồng Đa AI';
+      } else {
+        const displayName = activeSingleOverrideName || getCleanModelName(selectedPrimaryModel || 'gemini::gemini-4-hydrogen');
+        modelSummaryText.textContent = displayName;
+      }
+    }
+
+    function refreshKeyDotsAndStatus() {
+      const pairs = [
+        ['geminiKey', getProviderKey('gemini')],
+        ['groqKey', getProviderKey('groq')],
+        ['openrouterKey', getProviderKey('openrouter')]
+      ];
+      for (const [id, val] of pairs) {
+        const hasVal = Boolean(val);
+        const dot = document.getElementById(`dot-${id}`);
+        const capsule = document.getElementById(`capsule-${id}`);
+        if (dot) dot.classList.toggle('active', hasVal);
+        if (capsule) capsule.classList.toggle('has-key', hasVal);
+      }
+
+      const live = hasAnyKey();
+      apiStatusBadge.classList.toggle('live', live);
+      apiStatusBadgeText.textContent = currentUser ? 'Cloud' : (live ? 'Đã kết nối' : 'Demo');
+
+      updateModelSummaryPill();
+      if (!isGenerating) {
+        const cleanName = activeSingleOverrideName || getCleanModelName(selectedPrimaryModel || 'gemini::gemini-4-hydrogen');
+        setStatus(live ? `Sẵn sàng · ${cleanName}` : 'Sẵn sàng · Chế độ Demo', 'idle');
+      }
+    }
+
+    /* ==========================================================================
+       7. SIDEBAR DRAWER & COLLAPSIBLE CONFIG ACCORDION
+       ========================================================================== */
+    function setSidebarOpen(open) {
+      const isMobile = window.innerWidth <= 860;
+      if (open) {
+        sidebar.classList.remove('collapsed');
+        openApiBtn.setAttribute('aria-expanded', 'true');
+        if (isMobile) sidebarOverlay.classList.add('active');
+      } else {
+        sidebar.classList.add('collapsed');
+        openApiBtn.setAttribute('aria-expanded', 'false');
+        sidebarOverlay.classList.remove('active');
+      }
+    }
+
+    openApiBtn.addEventListener('click', () => setSidebarOpen(sidebar.classList.contains('collapsed')));
+    closeSidebarBtn.addEventListener('click', () => setSidebarOpen(false));
+    sidebarOverlay.addEventListener('click', () => setSidebarOpen(false));
+
+    if (window.innerWidth <= 860) {
+      setSidebarOpen(false);
+    } else {
+      setSidebarOpen(true);
+    }
+
+    // Toggle Unified Config & API Panel inside Sidebar
+    toggleConfigPanelBtn.addEventListener('click', () => {
+      const willOpen = configAccordionBody.classList.contains('hidden');
+      configAccordionBody.classList.toggle('hidden', !willOpen);
+      toggleConfigPanelBtn.setAttribute('aria-expanded', String(willOpen));
+    });
+
+    document.querySelectorAll('[data-toggle-key]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-toggle-key');
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        const isPassword = input.type === 'password';
+        input.type = isPassword ? 'text' : 'password';
+        btn.textContent = isPassword ? 'Ẩn' : 'Hiện';
+      });
+    });
+
+    document.querySelectorAll('[data-paste-key]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const targetId = btn.getAttribute('data-paste-key');
+        const input = document.getElementById(targetId);
+        if (!input) return;
+        try {
+          if (navigator.clipboard && navigator.clipboard.readText) {
+            const clip = await navigator.clipboard.readText();
+            const cleaned = clip.replace(/\s+/g, '');
+            if (cleaned) {
+              input.value = cleaned;
+              refreshKeyDotsAndStatus();
+              input.focus();
+              showToast('Đã dán API Key');
+            } else {
+              showToast('Bộ nhớ tạm đang trống');
+            }
+          } else {
+            input.focus();
+            showToast('Chạm vào ô nhập và chọn Dán');
+          }
+        } catch {
+          input.focus();
+          showToast('Chạm vào ô nhập và dán trực tiếp');
+        }
+      });
+    });
+
+    [geminiKeyInput, groqKeyInput, openrouterKeyInput].forEach((inp) => {
+      inp.addEventListener('input', refreshKeyDotsAndStatus);
+    });
+
+    /* ==========================================================================
+       8. MULTI-SESSION ARCHIVE & SUPABASE CLOUD SYNC
+       ========================================================================== */
+    function generateSessionId() {
+      if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+        return window.crypto.randomUUID();
+      }
+      return `chat_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+    }
+
+    function compactMessagesForStorage(msgs) {
+      return (msgs || []).slice(-MAX_STORED_MESSAGES).map((m) =>
+        m.attachments
+          ? { ...m, attachments: m.attachments.map((a) => ({ name: a.name, kind: a.kind })) }
+          : m
+      );
+    }
+
+    function formatShortTime(isoStr) {
+      if (!isoStr) return 'Vừa xong';
+      try {
+        const d = new Date(isoStr);
+        const now = new Date();
+        if (d.toDateString() === now.toDateString()) {
+          return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        }
+        return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+      } catch {
+        return '';
+      }
+    }
+
+    function saveSessionsToLocal() {
+      writeStore('local', KEYS.SESSIONS, JSON.stringify(savedSessions.slice(0, 50)));
+      if (activeArchiveId) writeStore('local', KEYS.ACTIVE_SESSION, activeArchiveId);
+      else removeStore('local', KEYS.ACTIVE_SESSION);
+    }
+
+    function loadSessionsFromLocal() {
+      try {
+        const raw = JSON.parse(readStore('local', KEYS.SESSIONS, '[]'));
+        savedSessions = Array.isArray(raw) ? raw : [];
+      } catch {
+        savedSessions = [];
+      }
+    }
+
+    function renderSessionList() {
+      sessionListEl.replaceChildren();
+      storageSyncBadge.textContent = currentUser ? 'Cloud' : 'Trên máy';
+      storageSyncBadge.classList.toggle('cloud', Boolean(currentUser));
+
+      if (!savedSessions.length) {
+        const empty = document.createElement('div');
+        empty.className = 'session-empty';
+        empty.textContent = currentUser
+          ? 'Chưa có cuộc trò chuyện nào trên Cloud. Hãy bắt đầu nhắn tin để tự động lưu.'
+          : 'Chưa có đoạn chat nào được lưu. Đăng nhập Google ở dưới để đồng bộ lên Cloud.';
+        sessionListEl.appendChild(empty);
+        return;
+      }
+
+      savedSessions.forEach((sess) => {
+        const item = document.createElement('div');
+        item.className = `session-item${sess.id === activeArchiveId ? ' active' : ''}`;
+        item.setAttribute('role', 'listitem');
+        item.addEventListener('click', () => switchArchiveSession(sess.id));
+
+        const info = document.createElement('div');
+        info.className = 'session-info';
+
+        const title = document.createElement('div');
+        title.className = 'session-title';
+        title.textContent = sess.title || 'Cuộc trò chuyện mới';
+        title.title = sess.title || '';
+
+        const sub = document.createElement('div');
+        sub.className = 'session-sub';
+        const msgCount = Array.isArray(sess.messages) ? sess.messages.length : 0;
+        sub.textContent = `${msgCount} tin nhắn · ${formatShortTime(sess.updated_at)}`;
+
+        info.append(title, sub);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'session-del-btn';
+        delBtn.textContent = '✕';
+        delBtn.setAttribute('aria-label', `Xóa ${sess.title || 'đoạn chat'}`);
+        delBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          deleteArchiveSession(sess.id);
+        });
+
+        item.append(info, delBtn);
+        sessionListEl.appendChild(item);
+      });
+    }
+
+    async function persistCurrentConversation() {
+      if (!chatHistory.length) return;
+      const compactMsgs = compactMessagesForStorage(chatHistory);
+      const firstUser = compactMsgs.find((m) => m.role === 'user');
+      const autoTitle = firstUser
+        ? firstUser.text.replace(/\s+/g, ' ').trim().slice(0, 44)
+        : 'Cuộc trò chuyện mới';
+      const nowIso = new Date().toISOString();
+
+      if (!activeArchiveId) {
+        activeArchiveId = generateSessionId();
+      }
+
+      const existingIdx = savedSessions.findIndex((s) => s.id === activeArchiveId);
+      let sessionRecord;
+      if (existingIdx >= 0) {
+        sessionRecord = {
+          ...savedSessions[existingIdx],
+          title: savedSessions[existingIdx].title === 'Cuộc trò chuyện mới' ? autoTitle : savedSessions[existingIdx].title,
+          messages: compactMsgs,
+          updated_at: nowIso
+        };
+        savedSessions.splice(existingIdx, 1);
+      } else {
+        sessionRecord = {
+          id: activeArchiveId,
+          title: autoTitle || 'Cuộc trò chuyện mới',
+          messages: compactMsgs,
+          updated_at: nowIso
+        };
+      }
+      savedSessions.unshift(sessionRecord);
+      saveSessionsToLocal();
+      writeStore('local', KEYS.HISTORY, JSON.stringify(compactMsgs));
+      renderSessionList();
+
+      if (currentUser && supabaseClient) {
+        try {
+          const { error } = await supabaseClient
+            .from('chat_sessions')
+            .upsert({
+              id: sessionRecord.id,
+              user_id: currentUser.id,
+              title: sessionRecord.title,
+              messages: sessionRecord.messages,
+              updated_at: sessionRecord.updated_at
+            }, { onConflict: 'id' });
+          if (error) console.warn('Supabase sync session error:', error.message);
+        } catch (err) {
+          console.warn('Supabase sync session exception:', err);
+        }
+      }
+    }
+
+    function switchArchiveSession(sessionId) {
+      if (isGenerating) stopGeneration();
+      const target = savedSessions.find((s) => s.id === sessionId);
+      if (!target) return;
+
+      activeArchiveId = target.id;
+      writeStore('local', KEYS.ACTIVE_SESSION, activeArchiveId);
+      chatHistory = Array.isArray(target.messages) ? [...target.messages] : [];
+      writeStore('local', KEYS.HISTORY, JSON.stringify(compactMessagesForStorage(chatHistory)));
+
+      activeSingleOverrideName = null;
+      pendingAttachments = [];
+      renderAttachTray();
+      renderHistory();
+      renderSessionList();
+      if (window.innerWidth <= 860) setSidebarOpen(false);
+    }
+
+    async function deleteArchiveSession(sessionId) {
+      savedSessions = savedSessions.filter((s) => s.id !== sessionId);
+      saveSessionsToLocal();
+
+      if (currentUser && supabaseClient) {
+        try {
+          await supabaseClient
+            .from('chat_sessions')
+            .delete()
+            .eq('id', sessionId)
+            .eq('user_id', currentUser.id);
+        } catch {}
+      }
+
+      if (activeArchiveId === sessionId) {
+        if (savedSessions.length > 0) {
+          switchArchiveSession(savedSessions[0].id);
+        } else {
+          startNewChat(false);
+        }
+      } else {
+        renderSessionList();
+      }
+      showToast('Đã xóa đoạn chat');
+    }
+
+    function startNewChat(notify = true) {
+      currentSessionId += 1;
+      if (activeAbortController) {
+        activeAbortController.abort();
+        activeAbortController = null;
+      }
+      isGenerating = false;
+      setSendMode(false);
+      activeSingleOverrideName = null;
+      pendingAttachments = [];
+      renderAttachTray();
+
+      activeArchiveId = null;
+      removeStore('local', KEYS.ACTIVE_SESSION);
+      chatHistory = [];
+      removeStore('local', KEYS.HISTORY);
+
+      renderHistory();
+      renderSessionList();
+      refreshKeyDotsAndStatus();
+      if (notify) showToast('Đã tạo đoạn chat mới');
+      if (window.innerWidth <= 860) setSidebarOpen(false);
+      userInput.focus();
+    }
+
+    newChatBtn.addEventListener('click', () => startNewChat(true));
+
+    /* ==========================================================================
+       9. GOOGLE OAUTH & CLOUD SETTINGS SYNCHRONIZATION
+       ========================================================================== */
+    function updateAccountUI(user) {
+      currentUser = user || null;
+      if (currentUser) {
+        loggedOutBox.classList.add('hidden');
+        loggedInBox.classList.remove('hidden');
+
+        const meta = currentUser.user_metadata || {};
+        const name = meta.full_name || meta.name || (currentUser.email ? currentUser.email.split('@')[0] : 'Người dùng Acrux');
+        const email = currentUser.email || '';
+        const avatarUrl = meta.avatar_url || meta.picture || '';
+
+        userDisplayName.textContent = name;
+        userEmailText.textContent = email;
+
+        if (avatarUrl) {
+          userAvatarBox.innerHTML = `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+        } else {
+          userAvatarBox.textContent = name.charAt(0).toUpperCase();
+        }
+      } else {
+        loggedInBox.classList.add('hidden');
+        loggedOutBox.classList.remove('hidden');
+      }
+      refreshKeyDotsAndStatus();
+      renderSessionList();
+    }
+
+    async function syncUserDataFromCloud(user) {
+      if (!user || !supabaseClient) return;
+      try {
+        // 1. Load user_settings (Context + System Prompt)
+        const { data: settingsRow } = await supabaseClient
+          .from('user_settings')
+          .select('user_context, system_prompt')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (settingsRow) {
+          if (typeof settingsRow.user_context === 'string') {
+            contextBoxInput.value = settingsRow.user_context;
+            writeStore('local', KEYS.CONTEXT, settingsRow.user_context);
+          }
+          if (typeof settingsRow.system_prompt === 'string' && settingsRow.system_prompt.trim()) {
+            systemPromptInput.value = settingsRow.system_prompt;
+            writeStore('local', KEYS.PERSONA, settingsRow.system_prompt);
+          }
+        } else if (contextBoxInput.value.trim() || systemPromptInput.value.trim()) {
+          await supabaseClient.from('user_settings').upsert({
+            user_id: user.id,
+            user_context: contextBoxInput.value.trim(),
+            system_prompt: systemPromptInput.value.trim(),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+        }
+
+        // 2. Load chat_sessions from Cloud
+        const { data: cloudChats, error: chatErr } = await supabaseClient
+          .from('chat_sessions')
+          .select('id, title, messages, updated_at')
+          .eq('user_id', user.id)
+          .order('updated_at', { ascending: false })
+          .limit(50);
+
+        if (!chatErr && Array.isArray(cloudChats)) {
+          savedSessions = cloudChats.map((row) => ({
+            id: row.id,
+            title: row.title || 'Cuộc trò chuyện',
+            messages: Array.isArray(row.messages) ? row.messages : [],
+            updated_at: row.updated_at
+          }));
+          saveSessionsToLocal();
+
+          if (activeArchiveId && savedSessions.some((s) => s.id === activeArchiveId)) {
+            const current = savedSessions.find((s) => s.id === activeArchiveId);
+            chatHistory = [...current.messages];
+            renderHistory();
+          } else if (savedSessions.length > 0 && !chatHistory.length) {
+            switchArchiveSession(savedSessions[0].id);
+          }
+          renderSessionList();
+        }
+      } catch (err) {
+        console.warn('Cloud hydration error:', err);
+      }
+    }
+
+    googleLoginBtn.addEventListener('click', async () => {
+      if (window.location.protocol === 'file:') {
+        showToast('Hãy mở web qua Live Server (localhost) hoặc GitHub Pages để đăng nhập Google');
+        return;
+      }
+      if (!supabaseClient) {
+        showToast('Không tải được thư viện Supabase');
+        return;
+      }
+      googleLoginBtn.disabled = true;
+      try {
+        const redirectTo = window.location.origin + window.location.pathname;
+        const { error } = await supabaseClient.auth.signInWithOAuth({
+          provider: 'google',
+          options: { redirectTo }
+        });
+        if (error) throw error;
+      } catch (err) {
+        showToast(`Lỗi đăng nhập: ${err.message}`);
+        googleLoginBtn.disabled = false;
+      }
+    });
+
+    logoutBtn.addEventListener('click', async () => {
+      if (!supabaseClient) return;
+      try {
+        await supabaseClient.auth.signOut();
+        updateAccountUI(null);
+        loadSessionsFromLocal();
+        renderSessionList();
+        showToast('Đã đăng xuất');
+      } catch (err) {
+        showToast(`Lỗi đăng xuất: ${err.message}`);
+      }
+    });
+
+    if (supabaseClient) {
+      supabaseClient.auth.onAuthStateChange((event, session) => {
+        const user = session ? session.user : null;
+        updateAccountUI(user);
+        if (user && (event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+          syncUserDataFromCloud(user);
+        }
+      });
+    }
+
+    /* ==========================================================================
+       10. SPRING POP-OUT 1-TAP LIQUID GLASS MODEL SELECTOR
+       ========================================================================== */
+    function mergeIntoCatalog(items) {
+      const existing = new Set(catalog.map((c) => makeKey(c.provider, c.id)));
+      for (const item of items) {
+        const k = makeKey(item.provider, item.id);
+        if (!existing.has(k)) {
+          catalog.push(item);
+          existing.add(k);
+        }
+      }
+    }
+
+    function setDrawerOpen(open) {
+      if (open) {
+        modelExpandDrawer.classList.add('open');
+        modelSummaryBar.classList.add('open');
+        modelSummaryBar.setAttribute('aria-expanded', 'true');
+      } else {
+        modelExpandDrawer.classList.remove('open');
+        modelSummaryBar.classList.remove('open');
+        modelSummaryBar.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    modelSummaryBar.addEventListener('click', (e) => {
+      e.stopPropagation();
+      setDrawerOpen(!modelExpandDrawer.classList.contains('open'));
+    });
+
+    document.addEventListener('click', (e) => {
+      if (modelExpandDrawer.classList.contains('open') && !composerWrapper.contains(e.target)) {
+        setDrawerOpen(false);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (modelExpandDrawer.classList.contains('open')) setDrawerOpen(false);
+        else if (window.innerWidth <= 860 && !sidebar.classList.contains('collapsed')) setSidebarOpen(false);
+      }
+    });
+
+    function syncFallbackPillsUI() {
+      fallbackPills.querySelectorAll('.fallback-pill-btn').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-fallback') === selectedFallbackStrat;
+        btn.classList.toggle('active', isMatch);
+        btn.setAttribute('aria-checked', isMatch ? 'true' : 'false');
+      });
+    }
+
+    fallbackPills.querySelectorAll('.fallback-pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selectedFallbackStrat = btn.getAttribute('data-fallback') || 'smart';
+        writeStore('local', KEYS.FALLBACK, selectedFallbackStrat);
+        syncFallbackPillsUI();
+      });
+    });
+
+    function populateModelControls() {
+      const keepScroll = { drawer: modelExpandDrawer.scrollTop, synth: synthesizerPills.scrollLeft, list: customModelList.scrollTop };
+      if (!catalog.some((m) => makeKey(m.provider, m.id) === selectedPrimaryModel)) {
+        selectedPrimaryModel = makeKey(catalog[0].provider, catalog[0].id);
+      }
+      if (!catalog.some((m) => makeKey(m.provider, m.id) === selectedSynthesizer)) {
+        selectedSynthesizer = makeKey(catalog[0].provider, catalog[0].id);
+      }
+
+      const groups = [
+        { provider: 'gemini', label: 'GOOGLE GEMINI' },
+        { provider: 'groq', label: 'GROQ CLOUD' },
+        { provider: 'openrouter', label: 'OPENROUTER' }
+      ];
+
+      customModelList.innerHTML = '';
+      for (const grp of groups) {
+        const items = catalog.filter((m) => m.provider === grp.provider);
+        if (!items.length) continue;
+
+        const header = document.createElement('div');
+        header.className = 'glass-model-group-header';
+        header.textContent = grp.label;
+        customModelList.appendChild(header);
+
+        for (const m of items) {
+          const comp = makeKey(m.provider, m.id);
+          const isSelected = comp === selectedPrimaryModel;
+
+          const optBtn = document.createElement('button');
+          optBtn.type = 'button';
+          optBtn.className = `glass-model-opt${isSelected ? ' selected' : ''}`;
+          optBtn.setAttribute('role', 'option');
+          optBtn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
+
+          const nameSpan = document.createElement('span');
+          nameSpan.className = 'glass-model-opt-name';
+          nameSpan.textContent = m.cleanName;
+
+          const rightWrap = document.createElement('span');
+          rightWrap.className = 'glass-model-opt-right';
+
+          const tagSpan = document.createElement('span');
+          tagSpan.className = 'glass-tier-tag';
+          tagSpan.textContent = m.tierTag || (m.id.endsWith(':free') ? 'Free' : 'Chuẩn');
+
+          const radioSpan = document.createElement('span');
+          radioSpan.className = 'glass-radio-ring';
+
+          rightWrap.append(tagSpan, radioSpan);
+          optBtn.append(nameSpan, rightWrap);
+
+          optBtn.addEventListener('click', () => {
+            selectedPrimaryModel = comp;
+            activeSingleOverrideName = null;
+            writeStore('local', KEYS.PRIMARY, selectedPrimaryModel);
+            populateModelControls();
+            updateModelSummaryPill();
+            setStatus(`Sẵn sàng · ${getCleanModelName(selectedPrimaryModel)}`, 'idle');
+            setDrawerOpen(false);
+          });
+
+          customModelList.appendChild(optBtn);
+        }
+      }
+
+      synthesizerPills.innerHTML = '';
+      catalog.forEach((m) => {
+        const comp = makeKey(m.provider, m.id);
+        const isSynth = comp === selectedSynthesizer;
+        const pill = document.createElement('button');
+        pill.type = 'button';
+        pill.className = `synth-pill-btn${isSynth ? ' active' : ''}`;
+        pill.setAttribute('role', 'radio');
+        pill.setAttribute('aria-checked', isSynth ? 'true' : 'false');
+        pill.textContent = m.cleanName;
+        pill.addEventListener('click', () => {
+          selectedSynthesizer = comp;
+          writeStore('local', KEYS.SYNTH, selectedSynthesizer);
+          populateModelControls();
+        });
+        synthesizerPills.appendChild(pill);
+      });
+
+      workerList.innerHTML = '';
+      catalog.forEach((m) => {
+        const comp = makeKey(m.provider, m.id);
+        const isChecked = selectedWorkers.has(comp);
+        const itemBtn = document.createElement('button');
+        itemBtn.type = 'button';
+        itemBtn.className = `worker-check-item${isChecked ? ' checked' : ''}`;
+        itemBtn.setAttribute('aria-pressed', isChecked ? 'true' : 'false');
+
+        const left = document.createElement('span');
+        left.className = 'worker-check-left';
+        const box = document.createElement('span');
+        box.className = 'worker-check-box';
+        box.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        const nameSpan = document.createElement('span');
+        nameSpan.className = 'worker-check-name';
+        nameSpan.textContent = m.cleanName;
+        left.append(box, nameSpan);
+
+        const badge = document.createElement('span');
+        badge.className = 'worker-prov-badge';
+        badge.textContent = m.provider.toUpperCase();
+        itemBtn.append(left, badge);
+
+        itemBtn.addEventListener('click', () => {
+          if (selectedWorkers.has(comp)) {
+            if (selectedWorkers.size <= 2) { showToast('Cần tối thiểu 2 model'); return; }
+            selectedWorkers.delete(comp);
+          } else {
+            if (selectedWorkers.size >= 4) { showToast('Tối đa 4 model chạy song song'); return; }
+            selectedWorkers.add(comp);
+          }
+          writeStore('local', KEYS.WORKERS, JSON.stringify([...selectedWorkers]));
+          populateModelControls();
+        });
+        workerList.appendChild(itemBtn);
+      });
+
+      workerCountHint.textContent = `CHỌN 2–4 MODEL CHẠY SONG SONG (ĐÃ CHỌN: ${selectedWorkers.size})`;
+      syncFallbackPillsUI();
+      updateModelSummaryPill();
+      modelExpandDrawer.scrollTop = keepScroll.drawer;
+      synthesizerPills.scrollLeft = keepScroll.synth;
+      customModelList.scrollTop = keepScroll.list;
+    }
+
+    function switchRunMode(mode) {
+      runMode = mode;
+      writeStore('local', KEYS.MODE, mode);
+      if (mode === 'ensemble') {
+        modeSwitchThumb.style.transform = 'translateX(100%)';
+        tabEnsembleMode.classList.add('active');
+        tabSingleMode.classList.remove('active');
+        singleConfigPane.classList.add('hidden');
+        ensembleConfigPane.classList.remove('hidden');
+      } else {
+        modeSwitchThumb.style.transform = 'translateX(0%)';
+        tabSingleMode.classList.add('active');
+        tabEnsembleMode.classList.remove('active');
+        ensembleConfigPane.classList.add('hidden');
+        singleConfigPane.classList.remove('hidden');
+      }
+      updateModelSummaryPill();
+    }
+
+    tabSingleMode.addEventListener('click', () => switchRunMode('single'));
+    tabEnsembleMode.addEventListener('click', () => switchRunMode('ensemble'));
+
+    /* ==========================================================================
+       11. DYNAMIC MODEL SYNC & UNIFIED BACKEND ADAPTER (PROXY + PERSONAL KEY)
+       ========================================================================== */
+    async function callAcruxBackend(provider, action, model, payload, personalKey, signal) {
+      if (personalKey) {
+        if (provider === 'gemini') {
+          const url = action === 'models'
+            ? 'https://generativelanguage.googleapis.com/v1beta/models'
+            : action === 'stream'
+              ? `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`
+              : `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+          return fetch(url, {
+            method: action === 'models' ? 'GET' : 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': personalKey },
+            body: action === 'models' ? undefined : JSON.stringify(payload),
+            signal
+          });
+        }
+        const base = provider === 'groq' ? 'https://api.groq.com/openai/v1' : 'https://openrouter.ai/api/v1';
+        const url = action === 'models' ? `${base}/models` : `${base}/chat/completions`;
+        const headers = { 'Content-Type': 'application/json', 'Authorization': `Bearer ${personalKey}` };
+        if (provider === 'openrouter') {
+          headers['HTTP-Referer'] = window.location.origin || 'http://localhost';
+          headers['X-Title'] = 'Acrux Studio';
+        }
+        return fetch(url, {
+          method: action === 'models' ? 'GET' : 'POST',
+          headers,
+          body: action === 'models' ? undefined : JSON.stringify(payload),
+          signal
+        });
+      }
+
+      return fetch(ACRUX_PROXY_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, action, model, payload }),
+        signal
+      });
+    }
+
+    syncModelsBtn.addEventListener('click', async () => {
+      syncModelsBtn.disabled = true;
+      syncModelsBtn.textContent = 'Đang tải...';
+      const discovered = [];
+
+      try {
+        const rGem = await callAcruxBackend('gemini', 'models', null, null, getProviderKey('gemini')).catch(() => null);
+        if (rGem && rGem.ok) {
+          const d = await rGem.json().catch(() => ({}));
+          if (Array.isArray(d.models)) {
+            for (const m of d.models) {
+              const shortId = m.name.replace(/^models\//, '');
+              if (m.supportedGenerationMethods && m.supportedGenerationMethods.includes('generateContent') && shortId.includes('gemini') && !NON_TEXT_REGEX.test(shortId)) {
+                const isDeep = /pro|carbon|neon/i.test(shortId);
+                const isFast = /lite|flash/i.test(shortId);
+                discovered.push({
+                  provider: 'gemini',
+                  id: shortId,
+                  cleanName: sanitizeCleanModelName(m.displayName || shortId),
+                  tier: isDeep ? 'pro' : (isFast ? 'speed' : 'balanced'),
+                  tierTag: isDeep ? 'Tư duy sâu' : (isFast ? 'Siêu tốc' : 'Chuẩn')
+                });
+              }
+            }
+          }
+        }
+
+        const rGroq = await callAcruxBackend('groq', 'models', null, null, getProviderKey('groq')).catch(() => null);
+        if (rGroq && rGroq.ok) {
+          const d = await rGroq.json().catch(() => ({}));
+          if (Array.isArray(d.data)) {
+            for (const m of d.data) {
+              if (!NON_TEXT_REGEX.test(m.id)) {
+                const isDeep = /120b|70b/i.test(m.id);
+                discovered.push({
+                  provider: 'groq',
+                  id: m.id,
+                  cleanName: sanitizeCleanModelName(m.id),
+                  tier: isDeep ? 'pro' : 'speed',
+                  tierTag: isDeep ? 'Tư duy sâu' : 'Siêu tốc'
+                });
+              }
+            }
+          }
+        }
+
+        const rOr = await callAcruxBackend('openrouter', 'models', null, null, getProviderKey('openrouter')).catch(() => null);
+        if (rOr && rOr.ok) {
+          const d = await rOr.json().catch(() => ({}));
+          if (Array.isArray(d.data)) {
+            const freeList = d.data.filter((m) => m.id.endsWith(':free') && !NON_TEXT_REGEX.test(m.id)).slice(0, 15);
+            for (const m of freeList) {
+              discovered.push({
+                provider: 'openrouter',
+                id: m.id,
+                cleanName: sanitizeCleanModelName(m.name || m.id),
+                tier: 'balanced',
+                tierTag: 'Free'
+              });
+            }
+          }
+        }
+
+        if (discovered.length > 0) {
+          mergeIntoCatalog(discovered);
+          writeStore('local', KEYS.DISCOVERED, JSON.stringify(discovered));
+          populateModelControls();
+          showToast(`Đã đồng bộ ${discovered.length} model`);
+        } else {
+          showToast('Không tìm thấy model mới');
+        }
+      } catch (err) {
+        showToast(`Lỗi đồng bộ: ${err.message}`);
+      } finally {
+        syncModelsBtn.disabled = false;
+        syncModelsBtn.textContent = 'Đồng bộ model';
+      }
+    });
+
+    /* ==========================================================================
+       12. SAFE MARKDOWN RENDERING & CONVERSATION UI
+       ========================================================================== */
+    function escapeHtml(raw) {
+      const div = document.createElement('div');
+      div.textContent = String(raw || '');
+      return div.innerHTML;
+    }
+
+    function builtInBasicFormatter(text) {
+      const escaped = escapeHtml(text);
+      return escaped
+        .replace(/```([\s\S]*?)```/g, '<pre><code>$1</code></pre>')
+        .replace(/`([^`]+)`/g, '<code>$1</code>')
+        .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+        .replace(/\*([^*]+)\*/g, '<em>$1</em>')
+        .replace(/\n{2,}/g, '</p><p>')
+        .replace(/\n/g, '<br>')
+        .replace(/^/, '<p>')
+        .concat('</p>');
+    }
+
+    if (window.DOMPurify) {
+      window.DOMPurify.addHook('afterSanitizeAttributes', (n) => {
+        if (n.tagName === 'A') { n.setAttribute('target', '_blank'); n.setAttribute('rel', 'noopener noreferrer'); }
+      });
+    }
+
+    function renderSafeMarkdown(text) {
+      try {
+        if (typeof window.marked !== 'undefined' && typeof window.DOMPurify !== 'undefined') {
+          const html = window.marked.parse(String(text || ''), { breaks: true, gfm: true });
+          return window.DOMPurify.sanitize(html, {
+            USE_PROFILES: { html: true },
+            FORBID_TAGS: ['style', 'script', 'iframe', 'object', 'embed', 'form'],
+            FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover']
+          });
+        }
+      } catch {}
+      return builtInBasicFormatter(text);
+    }
+
+    const SVG_COPY_16 = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+    const SVG_CHECK_16 = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+    const SVG_COPY_14 = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+    const SVG_CHECK_14 = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+
+    async function copyTextToClipboard(text) {
+      const value = String(text || '');
+      if (!value) return false;
+      let tempArea = null;
+      try {
+        tempArea = document.createElement('textarea');
+        tempArea.value = value;
+        tempArea.setAttribute('readonly', '');
+        tempArea.style.position = 'fixed';
+        tempArea.style.left = '-9999px';
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        if (document.execCommand('copy')) return true;
+      } catch {} finally {
+        if (tempArea && tempArea.parentNode) tempArea.parentNode.removeChild(tempArea);
+      }
+      try {
+        if (window.isSecureContext && navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(value);
+          return true;
+        }
+      } catch {}
+      return false;
+    }
+
+    function attachCodeBlockCopyButtons(rootEl) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('pre').forEach((pre) => {
+        if (pre.parentElement && pre.parentElement.classList.contains('code-block-wrap')) return;
+        const wrap = document.createElement('div');
+        wrap.className = 'code-block-wrap';
+        pre.parentNode.insertBefore(wrap, pre);
+        wrap.appendChild(pre);
+
+        const codeBtn = document.createElement('button');
+        codeBtn.type = 'button';
+        codeBtn.className = 'copy-code-btn';
+        codeBtn.innerHTML = `${SVG_COPY_14}<span>Copy</span>`;
+
+        let revertTimer = null;
+        codeBtn.addEventListener('click', async () => {
+          const codeNode = pre.querySelector('code');
+          const rawCode = (codeNode ? codeNode.textContent : pre.textContent) || '';
+          if (!(await copyTextToClipboard(rawCode))) { showToast('Không thể sao chép đoạn mã'); return; }
+          clearTimeout(revertTimer);
+          codeBtn.classList.add('copied');
+          codeBtn.innerHTML = `${SVG_CHECK_14}<span>Đã chép</span>`;
+          showToast('Đã sao chép đoạn mã');
+          revertTimer = setTimeout(() => {
+            codeBtn.classList.remove('copied');
+            codeBtn.innerHTML = `${SVG_COPY_14}<span>Copy</span>`;
+          }, 2000);
+        });
+        wrap.appendChild(codeBtn);
+      });
+    }
+
+    function finalizeMessageCopy(row, cleanRawText) {
+      if (!row) return;
+      row._rawAnswerText = String(cleanRawText || '');
+      attachCodeBlockCopyButtons(row);
+      const actionsBar = row.querySelector('.msg-actions');
+      const copyBtn = row.querySelector('.copy-reply-btn');
+      if (actionsBar) {
+        actionsBar.classList.remove('is-pending');
+        actionsBar.classList.add('revealed');
+      }
+      if (copyBtn) copyBtn.disabled = false;
+    }
+
+    function renderEmptyHero() {
+      messagesDiv.innerHTML = '';
+      const hero = document.createElement('section');
+      hero.className = 'empty-hero';
+
+      const eyebrow = document.createElement('div');
+      eyebrow.className = 'hero-eyebrow';
+      eyebrow.innerHTML = `<span>ACRUX MULTI-MODEL ORCHESTRATOR · AUTO-FALLBACK &amp; ENSEMBLE</span>`;
+
+      const title = document.createElement('h1');
+      title.className = 'hero-title';
+      title.textContent = 'Điều phối & Hợp nhất sức mạnh nhiều AI';
+
+      const sub = document.createElement('p');
+      sub.className = 'hero-sub';
+      sub.textContent = currentUser
+        ? 'Tài khoản của bạn đã đồng bộ Cloud. Mọi cuộc trò chuyện mới sẽ tự động lưu vào thanh bên trái.'
+        : 'Chạm vào thanh model phía dưới để chọn mô hình, tự động chuyển mạch khi quá tải hoặc kích hoạt Hội đồng Hợp nhất Đa AI.';
+
+      const grid = document.createElement('div');
+      grid.className = 'starter-grid';
+
+      const starters = [
+        { title: 'Kiến trúc & Phân tích hệ thống', desc: 'Kết hợp góc nhìn đa chiều để tìm phương án thiết kế chặt chẽ nhất.', prompt: 'Phân tích ưu nhược điểm và đề xuất kiến trúc tối ưu cho bài toán sau: ' },
+        { title: 'Lập trình & Gỡ lỗi chuyên sâu', desc: 'Đối chiếu chéo mã nguồn giữa nhiều mô hình để loại bỏ bug logic.', prompt: 'Viết mã nguồn hoàn chỉnh, xử lý mọi trường hợp biên và tối ưu hiệu năng cho yêu cầu sau: ' },
+        { title: 'Hệ thống hóa kiến thức', desc: 'Tổng hợp bảng so sánh súc tích, chuẩn xác và dễ ghi nhớ.', prompt: 'Tổng hợp kiến thức trọng tâm, công thức và các bẫy thường gặp của chủ đề: ' },
+        { title: 'Phản biện kế hoạch & Rủi ro', desc: 'Khai thác tư duy phản biện để phát hiện lỗ hổng trước khi triển khai.', prompt: 'Phản biện kế hoạch sau, chỉ ra 5 rủi ro lớn nhất và giải pháp khắc phục: ' }
+      ];
+
+      starters.forEach((st) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'starter-card liquid-glass';
+        card.innerHTML = `<span class="specular-layer" aria-hidden="true"></span><div class="starter-card-title">${escapeHtml(st.title)}</div><div class="starter-card-desc">${escapeHtml(st.desc)}</div>`;
+        card.addEventListener('click', () => {
+          userInput.value = st.prompt;
+          userInput.focus();
+          autoResizeTextarea();
+        });
+        grid.appendChild(card);
+      });
+
+      hero.append(eyebrow, title, sub, grid);
+      messagesDiv.appendChild(hero);
+    }
+
+    function appendMessage(role, text, metaTag = '', isError = false, options = {}) {
+      const existingHero = messagesDiv.querySelector('.empty-hero');
+      if (existingHero) existingHero.remove();
+
+      const row = document.createElement('div');
+      row.className = `msg-row ${role}${isError ? ' error' : ''}`;
+
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = role === 'user' ? 'BẠN' : (metaTag ? `ACRUX AI · ${metaTag}` : 'ACRUX AI');
+      meta.appendChild(labelSpan);
+
+      const bubble = document.createElement('div');
+      bubble.className = 'msg-bubble';
+      if (role === 'model') {
+        bubble.classList.add('liquid-glass');
+        if (!isError) {
+          bubble.classList.add('md-body');
+          bubble.innerHTML = renderSafeMarkdown(text);
+        } else {
+          bubble.textContent = text;
+        }
+      } else {
+        bubble.textContent = text;
+        if (options.attachments && options.attachments.length) bubble.appendChild(renderAttachChips(options.attachments, true));
+      }
+
+      row.append(meta, bubble);
+
+      let actionsBar = null;
+      let copyBtn = null;
+      if (role === 'model' && !isError) {
+        const isPending = Boolean(options.pending);
+        row._rawAnswerText = String(text || '');
+
+        actionsBar = document.createElement('div');
+        actionsBar.className = `msg-actions ${isPending ? 'is-pending' : 'revealed'}`;
+
+        copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'copy-reply-btn liquid-glass';
+        copyBtn.disabled = isPending;
+        copyBtn.innerHTML = `<span class="specular-layer" aria-hidden="true"></span><span class="copy-btn-icon">${SVG_COPY_16}</span><span class="copy-btn-label">Sao chép</span>`;
+
+        let revertCopyTimer = null;
+        copyBtn.addEventListener('click', async () => {
+          const rawText = row._rawAnswerText || bubble.innerText || '';
+          if (!(await copyTextToClipboard(rawText))) { showToast('Không thể sao chép câu trả lời'); return; }
+          clearTimeout(revertCopyTimer);
+          const iconEl = copyBtn.querySelector('.copy-btn-icon');
+          const labelEl = copyBtn.querySelector('.copy-btn-label');
+          copyBtn.classList.add('copied');
+          if (iconEl) iconEl.innerHTML = SVG_CHECK_16;
+          if (labelEl) labelEl.textContent = 'Đã sao chép';
+          showToast('Đã sao chép câu trả lời');
+          revertCopyTimer = setTimeout(() => {
+            copyBtn.classList.remove('copied');
+            if (iconEl) iconEl.innerHTML = SVG_COPY_16;
+            if (labelEl) labelEl.textContent = 'Sao chép';
+          }, 2000);
+        });
+
+        actionsBar.appendChild(copyBtn);
+        row.appendChild(actionsBar);
+        if (!isPending) attachCodeBlockCopyButtons(row);
+      }
+
+      messagesDiv.appendChild(row);
+      viewportDiv.scrollTop = viewportDiv.scrollHeight;
+      return { row, meta, labelSpan, bubble, actionsBar, copyBtn };
+    }
+
+    function renderHistory() {
+      if (!chatHistory.length) {
+        renderEmptyHero();
+        return;
+      }
+      messagesDiv.innerHTML = '';
+      chatHistory.forEach((m) => appendMessage(m.role, m.text, m.meta || '', false, { pending: false, attachments: m.attachments }));
+    }
+
+    /* ==========================================================================
+       13. TURN CONTEXT, FALLBACK QUEUE & STREAMING ADAPTERS
+       ========================================================================== */
+    function buildTurnContext(history, systemText) {
+      const normalized = [];
+      for (const msg of history) {
+        if (normalized.length === 0 && msg.role !== 'user') continue;
+        const prev = normalized[normalized.length - 1];
+        if (prev && prev.role === msg.role) normalized[normalized.length - 1] = msg;
+        else normalized.push(msg);
+      }
+
+      let budget = Math.max(2000, MAX_CONTEXT_CHARS - systemText.length);
+      const selected = [];
+      for (let i = normalized.length - 1; i >= 0; i--) {
+        const item = normalized[i];
+        if (selected.length > 0 && budget - item.text.length < 0) break;
+        selected.unshift(item);
+        budget -= item.text.length;
+      }
+      while (selected.length > 1 && selected[0].role !== 'user') selected.shift();
+      return selected;
+    }
+
+    function buildFallbackQueue(primaryComposite, strategy) {
+      const available = USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider)));
+      if (!available.length) return [];
+
+      const parsed = parseKey(primaryComposite);
+      const primaryItem = available.find((m) => m.provider === parsed.provider && m.id === parsed.id) || available[0];
+      const others = available.filter((m) => !(m.provider === primaryItem.provider && m.id === primaryItem.id));
+
+      if (strategy === 'cross') {
+        const sorted = [...others].sort((a, b) => (b.provider !== primaryItem.provider ? 1 : 0) - (a.provider !== primaryItem.provider ? 1 : 0));
+        return [primaryItem, ...sorted];
+      }
+      if (strategy === 'speed') {
+        const sorted = [...others].sort((a, b) => (b.tier === 'speed' ? 1 : 0) - (a.tier === 'speed' ? 1 : 0));
+        return [primaryItem, ...sorted];
+      }
+      const sorted = [...others].sort((a, b) => (b.provider === primaryItem.provider ? 1 : 0) - (a.provider === primaryItem.provider ? 1 : 0));
+      return [primaryItem, ...sorted];
+    }
+
+    function classifyHttpError(status, message = '') {
+      const err = new Error(message || `HTTP ${status}`);
+      err.status = status;
+      err.isAuthError = status === 401 || status === 403 || /api[_ ]?key|invalid.*token|unauthorized/i.test(message);
+      err.retryable = status === 429 || status >= 500;
+      return err;
+    }
+
+    async function callProviderCompletion(modelObj, systemText, turnMessages, parentSignal) {
+      const key = getProviderKey(modelObj.provider);
+      const linked = createLinkedSignal(parentSignal, REQUEST_TIMEOUT_MS);
+
+      try {
+        if (modelObj.provider === 'gemini') {
+          const contents = turnMessages.map((m) => ({ role: m.role, parts: geminiParts(m) }));
+          const res = await callAcruxBackend('gemini', 'chat', modelObj.id, { systemInstruction: { parts: [{ text: systemText }] }, contents }, key, linked.signal);
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw classifyHttpError(res.status, data.error && data.error.message);
+          const text = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
+            ? data.candidates[0].content.parts.map((p) => p.text || '').join('')
+            : '';
+          if (!text.trim()) throw new Error('Phản hồi rỗng từ Gemini');
+          return text;
+        }
+
+        const messages = [
+          { role: 'system', content: systemText },
+          ...turnMessages.map((m) => ({ role: m.role === 'model' ? 'assistant' : 'user', content: openaiContent(m) }))
+        ];
+        const res = await callAcruxBackend(modelObj.provider, 'chat', modelObj.id, { model: modelObj.id, messages, stream: false }, key, linked.signal);
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw classifyHttpError(res.status, data.error && data.error.message);
+        const text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
+        if (!text.trim()) throw new Error(`Phản hồi rỗng từ ${modelObj.provider}`);
+        return text;
+      } finally {
+        linked.cleanup();
+      }
+    }
+
+    async function callProviderStream(modelObj, systemText, turnMessages, onPartial, parentSignal) {
+      const key = getProviderKey(modelObj.provider);
+      const linked = createLinkedSignal(parentSignal, REQUEST_TIMEOUT_MS);
+
+      try {
+        let res;
+        if (modelObj.provider === 'gemini') {
+          const contents = turnMessages.map((m) => ({ role: m.role, parts: geminiParts(m) }));
+          res = await callAcruxBackend('gemini', 'stream', modelObj.id, { systemInstruction: { parts: [{ text: systemText }] }, contents }, key, linked.signal);
+        } else {
+          const messages = [
+            { role: 'system', content: systemText },
+            ...turnMessages.map((m) => ({ role: m.role === 'model' ? 'assistant' : 'user', content: openaiContent(m) }))
+          ];
+          res = await callAcruxBackend(modelObj.provider, 'stream', modelObj.id, { model: modelObj.id, messages, stream: true }, key, linked.signal);
+        }
+
+        if (!res.ok) {
+          const errData = await res.json().catch(() => ({}));
+          throw classifyHttpError(res.status, errData.error && errData.error.message);
+        }
+        if (!res.body) throw new Error('Không nhận được luồng SSE');
+
+        const reader = res.body.getReader();
+        const decoder = new TextDecoder('utf-8');
+        let sseBuffer = '';
+        let replyAcc = '';
+        let completed = false;
+
+        const parseBlock = (block) => {
+          const lines = block.split(/\r?\n/);
+          const dataLines = [];
+          for (const line of lines) {
+            if (line.startsWith('data:')) dataLines.push(line.slice(5).trimStart());
+          }
+          if (!dataLines.length) return;
+          const payload = dataLines.join('\n');
+          if (payload === '[DONE]') { completed = true; return; }
+          try {
+            const json = JSON.parse(payload);
+            if (modelObj.provider === 'gemini') {
+              const cand = json.candidates && json.candidates[0];
+              if (cand && cand.finishReason) completed = true;
+              const parts = (cand && cand.content && cand.content.parts) || [];
+              for (const p of parts) {
+                if (typeof p.text === 'string' && p.text.length > 0) {
+                  replyAcc += p.text;
+                  onPartial(replyAcc);
+                }
+              }
+            } else {
+              const choice = json.choices && json.choices[0];
+              if (choice && choice.finish_reason) completed = true;
+              const delta = choice && choice.delta && choice.delta.content;
+              if (typeof delta === 'string' && delta.length > 0) {
+                replyAcc += delta;
+                onPartial(replyAcc);
+              }
+            }
+          } catch {}
+        };
+
+        while (true) {
+          if (parentSignal && parentSignal.aborted) throw new DOMException('Aborted', 'AbortError');
+          let idleTimer;
+          const readP = reader.read();
+          const idleP = new Promise((_, rej) => {
+            idleTimer = setTimeout(() => rej(new Error('Luồng phản hồi gián đoạn quá lâu')), STREAM_IDLE_TIMEOUT_MS);
+          });
+          let chunk;
+          try { chunk = await Promise.race([readP, idleP]); }
+          finally { clearTimeout(idleTimer); }
+
+          const { done, value } = chunk;
+          if (done) {
+            sseBuffer += decoder.decode();
+            if (sseBuffer.trim()) parseBlock(sseBuffer);
+            completed = true;
+            break;
+          }
+          sseBuffer += decoder.decode(value, { stream: true });
+          const blocks = sseBuffer.split(/\r?\n\r?\n/);
+          sseBuffer = blocks.pop() || '';
+          for (const blk of blocks) {
+            if (blk.trim()) parseBlock(blk);
+          }
+        }
+
+        if (!replyAcc.trim() || !completed) throw new Error('Luồng phản hồi kết thúc sớm');
+        return replyAcc;
+      } finally {
+        linked.cleanup();
+      }
+    }
+
+    /* ==========================================================================
+       14. ATTACHMENTS & LIBRARY
+       ========================================================================== */
+    const MAX_ATTACHMENTS = 4;
+    const MAX_TEXT_CHARS = 40000;
+    const MAX_PDF_BYTES = 8 * 1024 * 1024;
+    const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|html?|css|jsx?|tsx?|py|java|c|cpp|h|cs|go|rs|php|rb|sql|sh|ya?ml|toml|ini|log)$/i;
+    let pendingAttachments = [];
+
+    function geminiParts(m) {
+      const parts = [{ text: m.text }];
+      for (const a of (m.attachments || [])) {
+        if (!a.data) continue;
+        if (a.kind === 'text') parts.push({ text: `[Tệp đính kèm: ${a.name}]\n${a.data}` });
+        else parts.push({ inlineData: { mimeType: a.mime, data: a.data } });
+      }
+      return parts;
+    }
+
+    function openaiContent(m) {
+      const atts = (m.attachments || []).filter((a) => a.data);
+      if (!atts.length) return m.text;
+      const parts = [{ type: 'text', text: m.text }];
+      for (const a of atts) {
+        if (a.kind === 'text') parts[0].text += `\n\n[Tệp đính kèm: ${a.name}]\n${a.data}`;
+        else if (a.kind === 'image') parts.push({ type: 'image_url', image_url: { url: `data:${a.mime};base64,${a.data}` } });
+        else parts[0].text += `\n\n[Tệp ${a.name} không đọc được trên model này, hãy dùng Gemini cho PDF]`;
+      }
+      return parts;
+    }
+
+    function readAsDataURL(file) {
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = () => res(r.result);
+        r.onerror = () => rej(r.error);
+        r.readAsDataURL(file);
+      });
+    }
+
+    async function imageToAttachment(file) {
+      const url = await readAsDataURL(file);
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Không đọc được ảnh này')); i.src = url; });
+      const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas');
+      c.width = Math.round(img.width * scale);
+      c.height = Math.round(img.height * scale);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      return { kind: 'image', name: file.name || 'anh-chup.jpg', mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] };
+    }
+
+    async function fileToAttachment(file) {
+      if (file.type.startsWith('image/')) return imageToAttachment(file);
+      if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+        if (file.size > MAX_PDF_BYTES) throw new Error('PDF vượt quá 8 MB');
+        return { kind: 'pdf', name: file.name, mime: 'application/pdf', data: (await readAsDataURL(file)).split(',')[1] };
+      }
+      if (file.type.startsWith('text/') || file.type === 'application/json' || TEXT_EXT.test(file.name)) {
+        return { kind: 'text', name: file.name, mime: 'text/plain', data: (await file.text()).slice(0, MAX_TEXT_CHARS) };
+      }
+      throw new Error(`Chưa hỗ trợ định dạng của "${file.name}"`);
+    }
+
+    async function addFiles(fileList) {
+      for (const file of Array.from(fileList)) {
+        if (pendingAttachments.length >= MAX_ATTACHMENTS) { showToast(`Tối đa ${MAX_ATTACHMENTS} tệp mỗi tin nhắn`); break; }
+        try { pendingAttachments.push(await fileToAttachment(file)); }
+        catch (err) { showToast(err.message || 'Không đọc được tệp'); }
+      }
+      renderAttachTray();
+    }
+
+    function renderAttachChips(list, readonly) {
+      const wrap = document.createElement('div');
+      wrap.className = 'attach-chips';
+      list.forEach((a, i) => {
+        const chip = document.createElement('div');
+        chip.className = 'attach-chip';
+        if (a.kind === 'image' && a.data) {
+          const img = document.createElement('img');
+          img.src = `data:${a.mime};base64,${a.data}`;
+          img.alt = a.name;
+          chip.appendChild(img);
+        } else {
+          const label = document.createElement('span');
+          label.textContent = a.name;
+          chip.appendChild(label);
+        }
+        if (!readonly) {
+          const x = document.createElement('button');
+          x.type = 'button';
+          x.className = 'attach-remove';
+          x.textContent = '✕';
+          x.addEventListener('click', (e) => { e.stopPropagation(); pendingAttachments.splice(i, 1); renderAttachTray(); });
+          chip.appendChild(x);
+        }
+        wrap.appendChild(chip);
+      });
+      return wrap;
+    }
+
+    function renderAttachTray() {
+      const tray = document.getElementById('attachTray');
+      tray.replaceChildren();
+      tray.classList.toggle('hidden', !pendingAttachments.length);
+      if (pendingAttachments.length) tray.appendChild(renderAttachChips(pendingAttachments, false));
+    }
+
+    const attachBtn = document.getElementById('attachBtn');
+    const attachMenu = document.getElementById('attachMenu');
+    document.body.appendChild(attachMenu);
+    function placeAttachMenu() {
+      const r = attachBtn.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const vh = document.documentElement.clientHeight;
+      attachMenu.style.left = `${Math.max(8, Math.min(r.left, vw - attachMenu.offsetWidth - 8))}px`;
+      attachMenu.style.bottom = `${vh - r.top + 10}px`;
+    }
+    window.addEventListener('resize', () => setAttachMenu(false));
+    modelSummaryBar.addEventListener('click', () => setAttachMenu(false));
+    function setAttachMenu(open) {
+      if (open) placeAttachMenu();
+      attachMenu.classList.toggle('open', open);
+      attachBtn.setAttribute('aria-expanded', String(open));
+    }
+    attachBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !attachMenu.classList.contains('open');
+      if (willOpen) setDrawerOpen(false);
+      setAttachMenu(willOpen);
+    });
+    document.addEventListener('click', (e) => { if (!e.target.closest('.attach-wrap, #attachMenu')) setAttachMenu(false); });
+    const PICKERS = { image: 'pickImage', file: 'pickFile', camera: 'pickCamera' };
+    attachMenu.addEventListener('click', (e) => {
+      const b = e.target.closest('[data-attach]');
+      if (!b) return;
+      setAttachMenu(false);
+      document.getElementById(PICKERS[b.dataset.attach]).click();
+    });
+    Object.values(PICKERS).forEach((id) => {
+      document.getElementById(id).addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+    });
+
+    const LIB_MAX = 120;
+    const LIB = { items: [], db: null, tab: 'image' };
+    const LIB_EMPTY = {
+      image: 'Chưa có ảnh nào. Ảnh bạn gửi sẽ được lưu ở đây.',
+      link: 'Chưa có link nào. Link bạn gửi trong tin nhắn sẽ được lưu ở đây.',
+      file: 'Chưa có tệp nào. Tệp bạn tải lên sẽ được lưu ở đây.'
+    };
+    const libSheet = document.getElementById('libSheet');
+    const libBackdrop = document.getElementById('libBackdrop');
+    const libPreview = document.getElementById('libPreview');
+    const libClearBtn = document.getElementById('libClearBtn');
+    const libBtn = document.getElementById('libraryBtn');
+
+    function libEl(tag, cls, text) {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    }
+    function libOpenDb() {
+      return new Promise((res) => {
+        try {
+          const rq = indexedDB.open('acrux-library', 1);
+          rq.onupgradeneeded = () => rq.result.createObjectStore('items', { keyPath: 'id' });
+          rq.onsuccess = () => res(rq.result);
+          rq.onerror = () => res(null);
+          rq.onblocked = () => res(null);
+        } catch { res(null); }
+      });
+    }
+    function libStore(mode) { return LIB.db.transaction('items', mode).objectStore('items'); }
+    function libId() { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`; }
+
+    function libPut(item) {
+      LIB.items.unshift(item);
+      if (LIB.db) { try { libStore('readwrite').put(item); } catch {} }
+      while (LIB.items.length > LIB_MAX) libDelete(LIB.items[LIB.items.length - 1].id);
+      renderLibrary();
+    }
+    function libDelete(id) {
+      LIB.items = LIB.items.filter((i) => i.id !== id);
+      if (LIB.db) { try { libStore('readwrite').delete(id); } catch {} }
+    }
+    function libAddLinks(text) {
+      const found = String(text || '').match(/https?:\/\/[^\s<>"')\]]+/g) || [];
+      for (const raw of found) {
+        const url = raw.replace(/[.,;:!?]+$/, '');
+        if (LIB.items.some((i) => i.kind === 'link' && i.url === url)) continue;
+        libPut({ id: libId(), kind: 'link', name: url, url, ts: Date.now() });
+      }
+    }
+    function saveToLibrary(text, atts) {
+      for (const a of (atts || [])) {
+        if (!a.data) continue;
+        const kind = a.kind === 'image' ? 'image' : 'file';
+        if (LIB.items.some((i) => i.kind === kind && i.name === a.name && i.data && i.data.length === a.data.length)) continue;
+        libPut({ id: libId(), kind, fk: a.kind, name: a.name, mime: a.mime, data: a.data, ts: Date.now() });
+      }
+      libAddLinks(text);
+    }
+    async function initLibrary() {
+      LIB.db = await libOpenDb();
+      if (LIB.db) {
+        LIB.items = await new Promise((res) => {
+          const rq = libStore('readonly').getAll();
+          rq.onsuccess = () => res(rq.result || []);
+          rq.onerror = () => res([]);
+        });
+      }
+      LIB.items.sort((a, b) => b.ts - a.ts);
+      chatHistory.forEach((m) => { if (m.role === 'user') libAddLinks(m.text); });
+      document.getElementById('libNote').classList.toggle('hidden', Boolean(LIB.db));
+      renderLibrary();
+    }
+    function libSize(it) {
+      const bytes = it.fk === 'text' ? new Blob([it.data]).size : Math.round(it.data.length * 0.75);
+      return bytes > 1048576 ? `${(bytes / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`;
+    }
+    function libDownload(it) {
+      let blob;
+      if (it.fk === 'text') blob = new Blob([it.data], { type: 'text/plain;charset=utf-8' });
+      else {
+        const bin = atob(it.data);
+        const u8 = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+        blob = new Blob([u8], { type: it.mime });
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = it.name;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    function libDelBtn(it) {
+      const b = libEl('button', 'lib-del', '✕');
+      b.type = 'button';
+      b.addEventListener('click', (e) => { e.stopPropagation(); libDelete(it.id); renderLibrary(); });
+      return b;
+    }
+    function renderLibrary() {
+      if (!libSheet.classList.contains('open')) return;
+      const counts = { image: 0, link: 0, file: 0 };
+      LIB.items.forEach((i) => { counts[i.kind] += 1; });
+      document.querySelectorAll('[data-lib-tab]').forEach((b) => {
+        const on = b.dataset.libTab === LIB.tab;
+        b.classList.toggle('active', on);
+        b.querySelector('.lib-count').textContent = counts[b.dataset.libTab];
+      });
+      const body = document.getElementById('libBody');
+      body.replaceChildren();
+      const list = LIB.items.filter((i) => i.kind === LIB.tab);
+      libClearBtn.disabled = !list.length;
+      if (!list.length) { body.appendChild(libEl('p', 'lib-empty', LIB_EMPTY[LIB.tab])); return; }
+      const date = (it) => new Date(it.ts).toLocaleDateString('vi-VN');
+      if (LIB.tab === 'image') {
+        const grid = libEl('div', 'lib-grid');
+        list.forEach((it) => {
+          const cell = libEl('div', 'lib-cell');
+          const thumb = libEl('button', 'lib-thumb');
+          thumb.type = 'button';
+          const img = document.createElement('img');
+          img.src = `data:${it.mime};base64,${it.data}`;
+          img.alt = it.name;
+          thumb.appendChild(img);
+          thumb.addEventListener('click', () => { libPreview.querySelector('img').src = img.src; libPreview.classList.add('open'); });
+          cell.append(thumb, libDelBtn(it));
+          grid.appendChild(cell);
+        });
+        body.appendChild(grid);
+        return;
+      }
+      list.forEach((it) => {
+        const row = libEl('div', 'lib-row');
+        if (it.kind === 'link') {
+          const a = libEl('a', 'lib-main');
+          a.href = it.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+          a.append(libEl('span', '', it.url), libEl('span', 'lib-meta', date(it)));
+          row.appendChild(a);
+        } else {
+          const main = libEl('div', 'lib-main');
+          main.append(libEl('span', '', it.name), libEl('span', 'lib-meta', `${it.fk === 'pdf' ? 'PDF' : 'Văn bản'} · ${libSize(it)} · ${date(it)}`));
+          const dl = libEl('button', 'lib-act', '⬇');
+          dl.type = 'button';
+          dl.addEventListener('click', () => libDownload(it));
+          row.append(main, dl);
+        }
+        row.appendChild(libDelBtn(it));
+        body.appendChild(row);
+      });
+    }
+    function setLibrary(open) {
+      libSheet.classList.toggle('open', open);
+      libBackdrop.classList.toggle('open', open);
+      if (open) { setAttachMenu(false); setDrawerOpen(false); renderLibrary(); }
+      else libPreview.classList.remove('open');
+    }
+    libBtn.addEventListener('click', () => setLibrary(true));
+    document.getElementById('libClose').addEventListener('click', () => setLibrary(false));
+    libBackdrop.addEventListener('click', () => setLibrary(false));
+    libPreview.addEventListener('click', () => libPreview.classList.remove('open'));
+    document.querySelector('.lib-tabs').addEventListener('click', (e) => {
+      const b = e.target.closest('[data-lib-tab]');
+      if (!b) return;
+      LIB.tab = b.dataset.libTab;
+      renderLibrary();
+    });
+    let libClearTimer = null;
+    libClearBtn.addEventListener('click', () => {
+      if (!libClearTimer) {
+        libClearBtn.textContent = 'Bấm lại để xác nhận';
+        libClearTimer = setTimeout(() => { libClearTimer = null; libClearBtn.textContent = 'Xóa tất cả trong tab'; }, 3000);
+        return;
+      }
+      clearTimeout(libClearTimer);
+      libClearTimer = null;
+      libClearBtn.textContent = 'Xóa tất cả trong tab';
+      LIB.items.filter((i) => i.kind === LIB.tab).forEach((i) => libDelete(i.id));
+      renderLibrary();
+    });
+
+    /* ==========================================================================
+       15. MAIN MESSAGE DISPATCHER
+       ========================================================================== */
+    function setSendMode(generating) {
+      sendBtn.disabled = false;
+      sendBtn.textContent = generating ? 'Dừng' : 'Gửi';
+      sendBtn.classList.toggle('is-stop', generating);
+    }
+
+    function stopGeneration() {
+      if (activeAbortController) activeAbortController.abort();
+      setStatus('Đã dừng', 'idle');
+    }
+
+    async function sendMessage() {
+      if (isGenerating) { stopGeneration(); return; }
+      const text = userInput.value.trim() || (pendingAttachments.length ? 'Hãy xem và phân tích tệp đính kèm.' : '');
+      if (!text) return;
+
+      if (window.innerWidth <= 860 && !sidebar.classList.contains('collapsed')) {
+        setSidebarOpen(false);
+      }
+      setDrawerOpen(false);
+
+      isGenerating = true;
+      setSendMode(true);
+      currentSessionId += 1;
+      const reqSession = currentSessionId;
+      activeAbortController = new AbortController();
+      const signal = activeAbortController.signal;
+
+      userInput.value = '';
+      autoResizeTextarea();
+      const sentAtts = pendingAttachments;
+      pendingAttachments = [];
+      renderAttachTray();
+      appendMessage('user', text, '', false, { attachments: sentAtts });
+
+      const userEntry = { role: 'user', text, attachments: sentAtts };
+      saveToLibrary(text, sentAtts);
+
+      try {
+        writeStore('session', KEYS.GEMINI, getProviderKey('gemini'));
+        writeStore('session', KEYS.GROQ, getProviderKey('groq'));
+        writeStore('session', KEYS.OR, getProviderKey('openrouter'));
+
+        const persona = systemPromptInput.value.trim();
+        const contextNote = contextBoxInput.value.trim();
+        const combinedSystem = contextNote
+          ? `${persona}\n\n[THÔNG TIN NỀN CỦA NGƯỜI DÙNG]:\n${contextNote}`
+          : persona;
+
+        const turnContext = buildTurnContext([...chatHistory, userEntry], combinedSystem);
+
+        if (runMode === 'ensemble') {
+          await executeLiveEnsemble(text, combinedSystem, turnContext, userEntry, reqSession, signal);
+        } else {
+          await executeLiveSingleFallback(combinedSystem, turnContext, userEntry, reqSession, signal);
+        }
+      } catch (err) {
+        if (err.name === 'AbortError' || reqSession !== currentSessionId) return;
+        appendMessage('model', `Lỗi xử lý: ${err.message}`, 'Lỗi hệ thống', true);
+        setStatus('Gặp sự cố', 'error');
+      } finally {
+        if (reqSession === currentSessionId) {
+          isGenerating = false;
+          setSendMode(false);
+          activeAbortController = null;
+          userInput.focus();
+        }
+      }
+    }
+
+    async function executeLiveSingleFallback(combinedSystem, turnContext, userEntry, reqSession, signal) {
+      const queue = buildFallbackQueue(selectedPrimaryModel, selectedFallbackStrat);
+      if (!queue.length) throw new Error('Không tìm thấy model khả dụng.');
+
+      const firstCleanName = getCleanModelName(queue[0]);
+      activeSingleOverrideName = firstCleanName;
+      updateModelSummaryPill();
+
+      const { row, labelSpan, bubble } = appendMessage('model', 'Đang kết nối...', firstCleanName, false, { pending: true });
+      let finalReply = null;
+      let usedModel = null;
+      let lastErr = null;
+      let switchedCount = 0;
+
+      for (const modelObj of queue) {
+        if (signal.aborted || reqSession !== currentSessionId) return;
+
+        const cleanName = getCleanModelName(modelObj);
+        activeSingleOverrideName = cleanName;
+        updateModelSummaryPill();
+
+        const maxAttempts = 2;
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          if (signal.aborted || reqSession !== currentSessionId) return;
+
+          setStatus(switchedCount > 0 ? `Dự phòng: ${cleanName}` : cleanName, switchedCount > 0 ? 'fallback' : 'busy');
+          labelSpan.textContent = `ACRUX AI · ${cleanName}`;
+          bubble.textContent = switchedCount > 0
+            ? `Model trước quá tải, tự động chuyển sang ${cleanName}...`
+            : (attempt > 1 ? `Đang thử lại (${cleanName})...` : 'Đang nhận phản hồi...');
+
+          try {
+            const reply = await callProviderStream(
+              modelObj,
+              combinedSystem,
+              turnContext,
+              (partial) => {
+                if (reqSession === currentSessionId) {
+                  bubble.innerHTML = renderSafeMarkdown(partial);
+                  viewportDiv.scrollTop = viewportDiv.scrollHeight;
+                }
+              },
+              signal
+            );
+            finalReply = reply;
+            usedModel = modelObj;
+            break;
+          } catch (err) {
+            if (err.name === 'AbortError') throw err;
+            lastErr = err;
+            if (err.isAuthError) break;
+            if (err.retryable && attempt < maxAttempts) {
+              await sleep(900, signal);
+              continue;
+            }
+            break;
+          }
+        }
+
+        if (finalReply !== null) break;
+        switchedCount += 1;
+      }
+
+      if (signal.aborted || reqSession !== currentSessionId) return;
+      if (finalReply === null) {
+        activeSingleOverrideName = null;
+        updateModelSummaryPill();
+        row.classList.add('error');
+        bubble.textContent = `Tất cả model dự phòng đều bận hoặc thiếu khóa hợp lệ. Chi tiết cuối: ${lastErr ? lastErr.message : 'Unknown'}`;
+        setStatus('Quá tải toàn cục', 'error');
+        return;
+      }
+
+      const finalCleanName = getCleanModelName(usedModel);
+      activeSingleOverrideName = finalCleanName;
+      updateModelSummaryPill();
+
+      const metaLabel = switchedCount > 0 ? `${finalCleanName} (Tự động dự phòng)` : finalCleanName;
+      labelSpan.textContent = `ACRUX AI · ${metaLabel}`;
+      bubble.innerHTML = renderSafeMarkdown(finalReply);
+      finalizeMessageCopy(row, finalReply);
+
+      chatHistory.push(userEntry, { role: 'model', text: finalReply, meta: metaLabel });
+      await persistCurrentConversation();
+      setStatus(`Sẵn sàng · ${finalCleanName}`, 'idle');
+    }
+
+    async function executeLiveEnsemble(userQuestion, combinedSystem, turnContext, userEntry, reqSession, signal) {
+      const workerObjs = [...selectedWorkers]
+        .map(parseKey)
+        .map((p) => catalog.find((c) => c.provider === p.provider && c.id === p.id))
+        .filter((m) => m && (USE_SHARED_PROXY || getProviderKey(m.provider)));
+
+      if (workerObjs.length < 2) throw new Error('Chế độ Hợp nhất Đa AI cần ít nhất 2 model thành viên.');
+
+      const synthParsed = parseKey(selectedSynthesizer);
+      const synthQueue = buildFallbackQueue(makeKey(synthParsed.provider, synthParsed.id), 'smart');
+
+      const { row, labelSpan, bubble } = appendMessage('model', '', 'HỘI ĐỒNG ĐA MÔ HÌNH', false, { pending: true });
+      labelSpan.textContent = `ACRUX COUNCIL · ${workerObjs.length} MODELS SONG SONG`;
+
+      const board = document.createElement('div');
+      board.className = 'council-board';
+      const chips = new Map();
+
+      for (const w of workerObjs) {
+        const chip = document.createElement('span');
+        chip.className = 'council-chip running';
+        chip.textContent = `⏳ ${getCleanModelName(w)}`;
+        board.appendChild(chip);
+        chips.set(makeKey(w.provider, w.id), chip);
+      }
+
+      const synthChip = document.createElement('span');
+      synthChip.className = 'council-chip synth';
+      synthChip.textContent = `⚡ Tổng hợp: ${synthQueue[0] ? getCleanModelName(synthQueue[0]) : 'Auto'}`;
+      board.appendChild(synthChip);
+
+      const outputArea = document.createElement('div');
+      outputArea.className = 'md-body';
+      outputArea.textContent = 'Đang chạy đồng thời các mô hình thành viên...';
+
+      bubble.innerHTML = '';
+      bubble.append(board, outputArea);
+      setStatus(`Đang chạy ${workerObjs.length} AI song song...`, 'busy');
+
+      const startTime = performance.now();
+      const workerResults = await Promise.allSettled(
+        workerObjs.map(async (w) => {
+          const t0 = performance.now();
+          const k = makeKey(w.provider, w.id);
+          const wName = getCleanModelName(w);
+          try {
+            const ans = await callProviderCompletion(w, combinedSystem, turnContext, signal);
+            const sec = ((performance.now() - t0) / 1000).toFixed(1);
+            const chip = chips.get(k);
+            if (chip) { chip.className = 'council-chip done'; chip.textContent = `✓ ${wName} (${sec}s)`; }
+            return { model: w, cleanName: wName, text: ans, sec };
+          } catch (err) {
+            const chip = chips.get(k);
+            if (chip) { chip.className = 'council-chip fail'; chip.textContent = `✕ ${wName} (Bỏ qua)`; }
+            throw err;
+          }
+        })
+      );
+
+      if (signal.aborted || reqSession !== currentSessionId) return;
+
+      const succeeded = workerResults.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+      if (succeeded.length === 0) {
+        row.classList.add('error');
+        outputArea.textContent = 'Tất cả model thành viên đều quá tải.';
+        setStatus('Hội đồng thất bại', 'error');
+        return;
+      }
+
+      if (succeeded.length === 1) {
+        const solo = succeeded[0];
+        outputArea.innerHTML = renderSafeMarkdown(solo.text);
+        const metaLabel = `${solo.cleanName} (1/1 khả dụng)`;
+        labelSpan.textContent = `ACRUX AI · ${metaLabel}`;
+        finalizeMessageCopy(row, solo.text);
+        chatHistory.push(userEntry, { role: 'model', text: solo.text, meta: metaLabel });
+        await persistCurrentConversation();
+        setStatus(`Sẵn sàng · ${solo.cleanName}`, 'idle');
+        return;
+      }
+
+      const draftsBlock = succeeded
+        .map((s, idx) => `=== PHƯƠNG ÁN ${idx + 1} (${s.model.provider.toUpperCase()} - ${s.cleanName}) ===\n${s.text}`)
+        .join('\n\n');
+
+      const synthesisPrompt = [
+        `Câu hỏi gốc của người dùng:\n"""\n${userQuestion}\n"""\n`,
+        `Dưới đây là ${succeeded.length} câu trả lời độc lập từ các mô hình AI khác nhau:\n\n${draftsBlock}\n`,
+        `NHIỆM VỤ CỦA BẠN (MÔ HÌNH TỔNG HỢP TỐI ƯU):`,
+        `1. Đối chiếu chéo thông tin, mã nguồn và lập luận giữa các phương án trên.`,
+        `2. Loại bỏ các điểm sai sót, mâu thuẫn hoặc dư thừa; giữ lại các giải pháp chính xác, sâu sắc và thực tế nhất.`,
+        `3. Trình bày câu trả lời cuối cùng hoàn chỉnh, mạch lạc như một chuyên gia duy nhất.`
+      ].join('\n');
+
+      let synthesizedText = null;
+      let usedSynthName = null;
+
+      for (const synthModel of synthQueue) {
+        if (signal.aborted || reqSession !== currentSessionId) return;
+        const sName = getCleanModelName(synthModel);
+        synthChip.textContent = `⚡ Đang tổng hợp: ${sName}...`;
+        setStatus(`Tổng hợp: ${sName}`, 'busy');
+
+        try {
+          synthesizedText = await callProviderStream(
+            synthModel,
+            combinedSystem,
+            [{ role: 'user', text: synthesisPrompt }],
+            (partial) => {
+              if (reqSession === currentSessionId) {
+                outputArea.innerHTML = renderSafeMarkdown(partial);
+                viewportDiv.scrollTop = viewportDiv.scrollHeight;
+              }
+            },
+            signal
+          );
+          usedSynthName = sName;
+          break;
+        } catch (err) {
+          if (err.name === 'AbortError') throw err;
+        }
+      }
+
+      if (signal.aborted || reqSession !== currentSessionId) return;
+
+      if (!synthesizedText) {
+        succeeded.sort((a, b) => b.text.length - a.text.length);
+        synthesizedText = succeeded[0].text;
+        usedSynthName = succeeded[0].cleanName;
+      }
+
+      const totalSec = ((performance.now() - startTime) / 1000).toFixed(1);
+      synthChip.textContent = `✓ Tổng hợp: ${usedSynthName} (${totalSec}s)`;
+      outputArea.innerHTML = renderSafeMarkdown(synthesizedText);
+
+      const details = document.createElement('details');
+      details.className = 'drafts-details';
+      const summary = document.createElement('summary');
+      summary.textContent = `Xem ${succeeded.length} bản nháp gốc từ các model thành viên`;
+      details.appendChild(summary);
+
+      for (const s of succeeded) {
+        const dItem = document.createElement('div');
+        dItem.className = 'draft-item';
+        const dHead = document.createElement('div');
+        dHead.className = 'draft-item-head';
+        dHead.textContent = `${s.model.provider.toUpperCase()} · ${s.cleanName} (${s.sec}s)`;
+        const dBody = document.createElement('div');
+        dBody.className = 'md-body';
+        dBody.innerHTML = renderSafeMarkdown(s.text);
+        dItem.append(dHead, dBody);
+        details.appendChild(dItem);
+      }
+      bubble.appendChild(details);
+
+      const metaLabel = `Hợp nhất ${succeeded.length} AI → ${usedSynthName}`;
+      labelSpan.textContent = `ACRUX COUNCIL · ${metaLabel}`;
+      finalizeMessageCopy(row, synthesizedText);
+      chatHistory.push(userEntry, { role: 'model', text: synthesizedText, meta: metaLabel });
+      await persistCurrentConversation();
+      setStatus(`Sẵn sàng · ${metaLabel}`, 'idle');
+    }
+
+    /* ==========================================================================
+       16. COMPOSER INTERACTION, SAVE CONFIG & INITIAL BOOTSTRAP
+       ========================================================================== */
+    function autoResizeTextarea() {
+      userInput.style.height = 'auto';
+      userInput.style.height = `${Math.min(userInput.scrollHeight, 160)}px`;
+    }
+
+    userInput.addEventListener('input', autoResizeTextarea);
+
+    composerBox.addEventListener('click', (e) => {
+      if (e.target === sendBtn || sendBtn.contains(e.target) || e.target.closest('.composer-actions, .attach-tray')) return;
+      userInput.focus();
+    });
+
+    sendBtn.addEventListener('click', sendMessage);
+    userInput.addEventListener('keydown', (e) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        if (!isGenerating) sendMessage();
+      }
+    });
+
+    document.getElementById('exportChatBtn').addEventListener('click', () => {
+      if (!chatHistory.length) { showToast('Chưa có nội dung để xuất'); return; }
+      const md = chatHistory.map((m) => `## ${m.role === 'user' ? 'Bạn' : 'Acrux'}\n\n${m.text}`).join('\n\n---\n\n');
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown;charset=utf-8' }));
+      a.download = `acrux-chat-${new Date().toISOString().slice(0, 10)}.md`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+
+    document.getElementById('saveConfig').addEventListener('click', async () => {
+      writeStore('session', KEYS.GEMINI, getProviderKey('gemini'));
+      writeStore('session', KEYS.GROQ, getProviderKey('groq'));
+      writeStore('session', KEYS.OR, getProviderKey('openrouter'));
+      writeStore('local', KEYS.MODE, runMode);
+      writeStore('local', KEYS.PRIMARY, selectedPrimaryModel);
+      writeStore('local', KEYS.FALLBACK, selectedFallbackStrat);
+      writeStore('local', KEYS.WORKERS, JSON.stringify([...selectedWorkers]));
+      writeStore('local', KEYS.SYNTH, selectedSynthesizer);
+      writeStore('local', KEYS.CONTEXT, contextBoxInput.value.trim());
+      writeStore('local', KEYS.PERSONA, systemPromptInput.value.trim());
+
+      if (currentUser && supabaseClient) {
+        try {
+          await supabaseClient.from('user_settings').upsert({
+            user_id: currentUser.id,
+            user_context: contextBoxInput.value.trim(),
+            system_prompt: systemPromptInput.value.trim(),
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+          showToast('Đã lưu & đồng bộ lên Cloud');
+        } catch {
+          showToast('Đã lưu trên máy (lỗi đồng bộ Cloud)');
+        }
+      } else {
+        showToast('Đã lưu cấu hình trên máy');
+      }
+      refreshKeyDotsAndStatus();
+    });
+
+    // Hydrate saved state
+    geminiKeyInput.value = readStore('session', KEYS.GEMINI, '');
+    groqKeyInput.value = readStore('session', KEYS.GROQ, '');
+    openrouterKeyInput.value = readStore('session', KEYS.OR, '');
+    selectedPrimaryModel = readStore('local', KEYS.PRIMARY, 'gemini::gemini-4-hydrogen');
+    selectedFallbackStrat = readStore('local', KEYS.FALLBACK, 'smart');
+    selectedSynthesizer = readStore('local', KEYS.SYNTH, 'gemini::gemini-4-neon');
+    contextBoxInput.value = readStore('local', KEYS.CONTEXT, '');
+    systemPromptInput.value = readStore(
+      'local',
+      KEYS.PERSONA,
+      'Bạn là trợ lý AI cá nhân. Trả lời súc tích, logic, có cấu trúc rõ ràng và đi thẳng vào giải pháp thực tế.'
+    );
+
+    try {
+      const savedDiscovered = JSON.parse(readStore('local', KEYS.DISCOVERED, '[]'));
+      if (Array.isArray(savedDiscovered) && savedDiscovered.length > 0) mergeIntoCatalog(savedDiscovered);
+    } catch {}
+
+    try {
+      const savedWorkers = JSON.parse(readStore('local', KEYS.WORKERS, '[]'));
+      if (Array.isArray(savedWorkers) && savedWorkers.length >= 2) selectedWorkers = new Set(savedWorkers);
+    } catch {}
+
+    loadSessionsFromLocal();
+    const lastActive = readStore('local', KEYS.ACTIVE_SESSION, '');
+    if (lastActive && savedSessions.some((s) => s.id === lastActive)) {
+      activeArchiveId = lastActive;
+      chatHistory = [...savedSessions.find((s) => s.id === lastActive).messages];
+    } else {
+      try {
+        const rawHistory = JSON.parse(readStore('local', KEYS.HISTORY, '[]'));
+        if (Array.isArray(rawHistory) && rawHistory.length > 0) {
+          chatHistory = rawHistory.filter((m) => m && (m.role === 'user' || m.role === 'model') && typeof m.text === 'string' && m.text.trim());
+        }
+      } catch {}
+    }
+
+    populateModelControls();
+    switchRunMode(readStore('local', KEYS.MODE, 'single'));
+    refreshKeyDotsAndStatus();
+    renderSessionList();
+    renderHistory();
+    initLibrary();
+  </script>
+</body>
+</html>
