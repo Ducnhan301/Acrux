@@ -1,6 +1,7 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="monochrome-crimson-liquid">
+<html lang="vi" data-theme="monochrome-blue-liquid">
 <head>
+  <script>try{var __t=localStorage.getItem('acrux_theme_v1');if(__t)document.documentElement.setAttribute('data-accent',__t);}catch(e){}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Acrux Studio — Multi-Model &amp; Ensemble AI</title>
@@ -15,37 +16,50 @@
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js" crossorigin="anonymous"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" crossorigin="anonymous"></script>
 
+  <!-- KaTeX: hiển thị công thức toán (LaTeX) -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+
   <style>
     /* ==========================================================================
-       1. DESIGN TOKENS — MONOCHROME BLACK & WHITE + CRIMSON LIQUID GLASS
+       1. DESIGN TOKENS — MONOCHROME BLACK & WHITE + BLUE LIQUID GLASS
        ========================================================================== */
     :root {
       --bg: #050507;
       --bg-sidebar-pc: rgba(10, 10, 14, 0.96);
       --bg-sidebar-mobile: #0A0A0E;
       --pure-white: #FFFFFF;
-      --pure-white-hover: #F2E9EB;
+      --pure-white-hover: #EAF1FB;
       --ink-dark: #050507;
 
       --text-primary: #F7F7F9;
-      --text-secondary: #A69FA4;
-      --text-muted: #6C656B;
+      --text-secondary: #9DA6B4;
+      --text-muted: #667080;
 
-      --red-crimson: #FF2E4C;
-      --red-bright: #EF4444;
-      --red-ruby: #DC2626;
-      --red-deep: #7F1D1D;
-      --red-glow: rgba(255, 46, 76, 0.26);
-      --red-glow-strong: rgba(255, 46, 76, 0.44);
-      --red-tint-bg: rgba(255, 46, 76, 0.14);
-      --red-tint-border: rgba(255, 46, 76, 0.42);
+      /* Màu chủ đạo (đổi được trong Settings → Giao diện) */
+      --accent-rgb: 47, 128, 255;
+      --accent-strong-rgb: 29, 78, 216;
+      --accent-mid-rgb: 37, 99, 235;
+      --accent-dark-rgb: 30, 64, 175;
+      --accent-bright-rgb: 59, 130, 246;
+      --accent-deep-rgb: 30, 58, 138;
+      --accent-text-rgb: 143, 191, 255;
+      --accent-text: rgb(var(--accent-text-rgb));
+      --red-crimson: rgb(var(--accent-rgb));
+      --red-bright: rgb(var(--accent-bright-rgb));
+      --red-ruby: rgb(var(--accent-strong-rgb));
+      --red-deep: rgb(var(--accent-deep-rgb));
+      --red-glow: rgba(var(--accent-rgb), 0.26);
+      --red-glow-strong: rgba(var(--accent-rgb), 0.44);
+      --red-tint-bg: rgba(var(--accent-rgb), 0.14);
+      --red-tint-border: rgba(var(--accent-rgb), 0.42);
 
       --danger: #FF5C5C;
       --danger-bg: rgba(255, 92, 92, 0.14);
 
       --glass-border: rgba(255, 255, 255, 0.14);
       --glass-border-top: rgba(255, 255, 255, 0.34);
-      --glass-border-focus: rgba(255, 46, 76, 0.78);
+      --glass-border-focus: rgba(var(--accent-rgb), 0.78);
 
       --radius-sm: 10px;
       --radius-md: 14px;
@@ -58,6 +72,26 @@
       --spring-pop: cubic-bezier(0.34, 1.45, 0.64, 1);
       --spring-settle: cubic-bezier(0.16, 1, 0.3, 1);
       --spring-snappy: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    html[data-accent="crimson"] {
+      --accent-rgb: 255, 46, 76; --accent-strong-rgb: 220, 38, 38; --accent-mid-rgb: 185, 28, 28; --accent-dark-rgb: 153, 27, 27;
+      --accent-bright-rgb: 239, 68, 68; --accent-deep-rgb: 127, 29, 29; --accent-text-rgb: 255, 154, 168;
+    }
+    html[data-accent="violet"] {
+      --accent-rgb: 139, 92, 246; --accent-strong-rgb: 109, 40, 217; --accent-mid-rgb: 124, 58, 237; --accent-dark-rgb: 91, 33, 182;
+      --accent-bright-rgb: 167, 139, 250; --accent-deep-rgb: 76, 29, 149; --accent-text-rgb: 196, 181, 253;
+    }
+    html[data-accent="emerald"] {
+      --accent-rgb: 16, 185, 129; --accent-strong-rgb: 4, 120, 87; --accent-mid-rgb: 5, 150, 105; --accent-dark-rgb: 6, 95, 70;
+      --accent-bright-rgb: 52, 211, 153; --accent-deep-rgb: 6, 78, 59; --accent-text-rgb: 110, 231, 183;
+    }
+    html[data-accent="amber"] {
+      --accent-rgb: 249, 115, 22; --accent-strong-rgb: 194, 65, 12; --accent-mid-rgb: 234, 88, 12; --accent-dark-rgb: 154, 52, 18;
+      --accent-bright-rgb: 251, 146, 60; --accent-deep-rgb: 124, 45, 18; --accent-text-rgb: 253, 186, 116;
+    }
+    html[data-accent="cyan"] {
+      --accent-rgb: 6, 182, 212; --accent-strong-rgb: 14, 116, 144; --accent-mid-rgb: 8, 145, 178; --accent-dark-rgb: 21, 94, 117;
+      --accent-bright-rgb: 34, 211, 238; --accent-deep-rgb: 22, 78, 99; --accent-text-rgb: 103, 232, 249;
     }
 
     /* ==========================================================================
@@ -121,7 +155,7 @@
     }
 
     /* ==========================================================================
-       3. OPTICAL LIQUID GLASS SURFACES & CRIMSON SPECULAR TRACKING LAYER
+       3. OPTICAL LIQUID GLASS SURFACES & BLUE SPECULAR TRACKING LAYER
        ========================================================================== */
     .liquid-glass {
       position: relative;
@@ -129,7 +163,7 @@
         145deg,
         rgba(255, 255, 255, 0.088) 0%,
         rgba(255, 255, 255, 0.024) 58%,
-        rgba(255, 46, 76, 0.068) 100%
+        rgba(var(--accent-rgb), 0.068) 100%
       );
       backdrop-filter: blur(24px) saturate(165%);
       -webkit-backdrop-filter: blur(24px) saturate(165%);
@@ -137,7 +171,7 @@
       border-top-color: var(--glass-border-top);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        inset 0 -1px 0 rgba(255, 46, 76, 0.14),
+        inset 0 -1px 0 rgba(var(--accent-rgb), 0.14),
         0 14px 36px rgba(0, 0, 0, 0.58);
     }
 
@@ -150,7 +184,7 @@
       background: radial-gradient(
         260px circle at var(--gx, 50%) var(--gy, 15%),
         rgba(255, 255, 255, 0.22) 0%,
-        rgba(255, 46, 76, 0.11) 46%,
+        rgba(var(--accent-rgb), 0.11) 46%,
         transparent 76%
       );
       opacity: 0.88;
@@ -219,7 +253,7 @@
     }
     .btn-white:hover:not(:disabled) {
       background: var(--pure-white-hover);
-      box-shadow: 0 6px 22px rgba(255, 46, 76, 0.28);
+      box-shadow: 0 6px 22px rgba(var(--accent-rgb), 0.28);
     }
 
     .btn-ghost {
@@ -228,8 +262,8 @@
       color: var(--text-primary);
     }
     .btn-ghost:hover:not(:disabled) {
-      background: rgba(255, 46, 76, 0.12);
-      border-color: rgba(255, 46, 76, 0.45);
+      background: rgba(var(--accent-rgb), 0.12);
+      border-color: rgba(var(--accent-rgb), 0.45);
       color: var(--pure-white);
     }
 
@@ -263,9 +297,9 @@
       background: var(--bg-sidebar-pc);
       backdrop-filter: blur(24px) saturate(160%);
       -webkit-backdrop-filter: blur(24px) saturate(160%);
-      border-right: 1px solid rgba(255, 46, 76, 0.26);
+      border-right: 1px solid rgba(var(--accent-rgb), 0.26);
       box-shadow:
-        inset -1px 0 0 rgba(255, 46, 76, 0.14),
+        inset -1px 0 0 rgba(var(--accent-rgb), 0.14),
         16px 0 42px rgba(0, 0, 0, 0.65);
       will-change: width, transform;
       transition:
@@ -303,7 +337,7 @@
     .sidebar-header {
       height: 58px;
       padding: 0 16px;
-      border-bottom: 1px solid rgba(255, 46, 76, 0.22);
+      border-bottom: 1px solid rgba(var(--accent-rgb), 0.22);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -342,8 +376,8 @@
       font-size: 16.5px;
       color: var(--red-crimson);
       text-shadow:
-        0 0 14px rgba(255, 46, 76, 0.78),
-        0 0 28px rgba(220, 38, 38, 0.48);
+        0 0 14px rgba(var(--accent-rgb), 0.78),
+        0 0 28px rgba(var(--accent-strong-rgb), 0.48);
     }
 
     .brand-rest {
@@ -361,7 +395,7 @@
     }
     #closeSidebarBtn:hover {
       transform: rotate(90deg) scale(1.04);
-      border-color: rgba(255, 46, 76, 0.5);
+      border-color: rgba(var(--accent-rgb), 0.5);
     }
     #closeSidebarBtn:active {
       transform: rotate(90deg) scale(0.92);
@@ -397,12 +431,12 @@
       color: var(--text-primary);
     }
     #toggleConfigPanelBtn:hover {
-      background: rgba(255, 46, 76, 0.12);
-      border-color: rgba(255, 46, 76, 0.45);
+      background: rgba(var(--accent-rgb), 0.12);
+      border-color: rgba(var(--accent-rgb), 0.45);
     }
     #toggleConfigPanelBtn[aria-expanded="true"] {
-      background: rgba(255, 46, 76, 0.16);
-      border-color: rgba(255, 46, 76, 0.58);
+      background: rgba(var(--accent-rgb), 0.16);
+      border-color: rgba(var(--accent-rgb), 0.58);
       color: var(--pure-white);
     }
 
@@ -433,7 +467,7 @@
       animation: fadeSlideUp 0.25s var(--spring-settle) both;
     }
     .config-drawer-body::-webkit-scrollbar { width: 4px; }
-    .config-drawer-body::-webkit-scrollbar-thumb { background: rgba(255, 46, 76, 0.32); border-radius: 4px; }
+    .config-drawer-body::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.32); border-radius: 4px; }
 
     .section-card {
       border-radius: var(--radius-md);
@@ -527,14 +561,14 @@
     }
 
     .key-capsule.has-key {
-      border-color: rgba(255, 46, 76, 0.44);
-      background: rgba(255, 46, 76, 0.065);
+      border-color: rgba(var(--accent-rgb), 0.44);
+      background: rgba(var(--accent-rgb), 0.065);
     }
 
     .key-capsule:focus-within {
       border-color: var(--glass-border-focus);
       background: rgba(255, 255, 255, 0.11);
-      box-shadow: 0 0 0 2px rgba(255, 46, 76, 0.22);
+      box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.22);
     }
 
     .api-key-input {
@@ -575,8 +609,8 @@
       touch-action: manipulation;
     }
     .key-mini-btn:hover {
-      background: rgba(255, 46, 76, 0.18);
-      border-color: rgba(255, 46, 76, 0.52);
+      background: rgba(var(--accent-rgb), 0.18);
+      border-color: rgba(var(--accent-rgb), 0.52);
     }
 
     .glass-textarea {
@@ -600,7 +634,7 @@
     .glass-textarea:focus {
       background-color: rgba(255, 255, 255, 0.11);
       border-color: var(--glass-border-focus);
-      box-shadow: 0 0 0 2px rgba(255, 46, 76, 0.20);
+      box-shadow: 0 0 0 2px rgba(var(--accent-rgb), 0.20);
     }
 
     .cfg-actions-grid {
@@ -648,9 +682,9 @@
       color: var(--text-secondary);
     }
     .sync-pill.cloud {
-      background: rgba(255, 46, 76, 0.15);
-      border-color: rgba(255, 46, 76, 0.45);
-      color: #FF9AA8;
+      background: rgba(var(--accent-rgb), 0.15);
+      border-color: rgba(var(--accent-rgb), 0.45);
+      color: var(--accent-text);
     }
 
     .session-list {
@@ -664,7 +698,7 @@
       padding-right: 2px;
     }
     .session-list::-webkit-scrollbar { width: 4px; }
-    .session-list::-webkit-scrollbar-thumb { background: rgba(255, 46, 76, 0.32); border-radius: 4px; }
+    .session-list::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.32); border-radius: 4px; }
 
     .session-empty {
       margin: auto 0;
@@ -696,8 +730,8 @@
       border-color: rgba(255, 255, 255, 0.14);
     }
     .session-item.active {
-      background: rgba(255, 46, 76, 0.15);
-      border-color: rgba(255, 46, 76, 0.48);
+      background: rgba(var(--accent-rgb), 0.15);
+      border-color: rgba(var(--accent-rgb), 0.48);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
@@ -755,7 +789,7 @@
     /* BOTTOM SECTION OF SIDEBAR: GOOGLE ACCOUNT LOGIN / PROFILE */
     .sidebar-account-footer {
       padding: 12px 14px max(14px, env(safe-area-inset-bottom));
-      border-top: 1px solid rgba(255, 46, 76, 0.22);
+      border-top: 1px solid rgba(var(--accent-rgb), 0.22);
       background: rgba(6, 6, 9, 0.85);
       flex-shrink: 0;
     }
@@ -783,7 +817,7 @@
     .google-login-btn:hover:not(:disabled) {
       background: var(--pure-white-hover);
       transform: translateY(-1px);
-      box-shadow: 0 6px 22px rgba(255, 46, 76, 0.28);
+      box-shadow: 0 6px 22px rgba(var(--accent-rgb), 0.28);
     }
     .google-login-btn:active:not(:disabled) {
       transform: scale(0.96);
@@ -822,7 +856,7 @@
       border-radius: 50%;
       object-fit: cover;
       border: 1.5px solid var(--red-crimson);
-      background: rgba(255, 46, 76, 0.2);
+      background: rgba(var(--accent-rgb), 0.2);
       color: var(--pure-white);
       font-weight: 700;
       font-size: 13px;
@@ -862,9 +896,9 @@
       height: 32px;
       padding: 0 9px;
       border-radius: 8px;
-      background: rgba(255, 46, 76, 0.14);
-      border: 1px solid rgba(255, 46, 76, 0.42);
-      color: #FF9AA8;
+      background: rgba(var(--accent-rgb), 0.14);
+      border: 1px solid rgba(var(--accent-rgb), 0.42);
+      color: var(--accent-text);
       font-family: var(--font-sans);
       font-size: 11px;
       font-weight: 600;
@@ -872,7 +906,7 @@
       touch-action: manipulation;
     }
     #logoutBtn:hover {
-      background: rgba(255, 46, 76, 0.26);
+      background: rgba(var(--accent-rgb), 0.26);
       color: var(--pure-white);
     }
 
@@ -937,16 +971,16 @@
         box-shadow 0.2s ease;
     }
     #openApiBtn:hover {
-      background: rgba(255, 46, 76, 0.14);
-      border-color: rgba(255, 46, 76, 0.55);
+      background: rgba(var(--accent-rgb), 0.14);
+      border-color: rgba(var(--accent-rgb), 0.55);
       box-shadow: 0 0 18px var(--red-glow);
     }
     #openApiBtn:active {
       transform: scale(0.95);
     }
     #openApiBtn[aria-expanded="true"] {
-      border-color: rgba(255, 46, 76, 0.68);
-      background: rgba(255, 46, 76, 0.14);
+      border-color: rgba(var(--accent-rgb), 0.68);
+      background: rgba(var(--accent-rgb), 0.14);
     }
 
     .api-btn-icon {
@@ -965,13 +999,13 @@
       font-family: var(--font-mono);
       font-size: 10.5px;
       font-weight: 600;
-      background: rgba(255, 46, 76, 0.14);
-      border: 1px solid rgba(255, 46, 76, 0.38);
-      color: #FF8A9B;
+      background: rgba(var(--accent-rgb), 0.14);
+      border: 1px solid rgba(var(--accent-rgb), 0.38);
+      color: var(--accent-text);
     }
     .api-btn-badge.live {
-      background: rgba(255, 46, 76, 0.22);
-      border-color: rgba(255, 46, 76, 0.65);
+      background: rgba(var(--accent-rgb), 0.22);
+      border-color: rgba(var(--accent-rgb), 0.65);
       color: var(--pure-white);
     }
 
@@ -1041,7 +1075,7 @@
       z-index: 5;
     }
     .stream-viewport::-webkit-scrollbar { width: 6px; }
-    .stream-viewport::-webkit-scrollbar-thumb { background: rgba(255, 46, 76, 0.28); border-radius: 3px; }
+    .stream-viewport::-webkit-scrollbar-thumb { background: rgba(var(--accent-rgb), 0.28); border-radius: 3px; }
 
     .stream-column {
       width: 100%;
@@ -1109,7 +1143,7 @@
     }
     .starter-card:hover {
       transform: translateY(-2px);
-      border-color: rgba(255, 46, 76, 0.48);
+      border-color: rgba(var(--accent-rgb), 0.48);
       background: rgba(255, 255, 255, 0.11);
     }
     .starter-card:active {
@@ -1180,6 +1214,9 @@
     }
 
     /* Markdown Formatting */
+    .md-body .katex { font-size: 1.06em; }
+    .md-body .katex-display { margin: 10px 0; padding: 2px 0; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; }
+    .md-body .katex-display > .katex { white-space: nowrap; }
     .md-body p { margin-bottom: 10px; }
     .md-body p:last-child { margin-bottom: 0; }
     .md-body ul, .md-body ol { margin: 8px 0 10px 20px; }
@@ -1198,10 +1235,10 @@
     .md-body code {
       font-family: var(--font-mono);
       font-size: 12.5px;
-      background: rgba(255, 46, 76, 0.12);
+      background: rgba(var(--accent-rgb), 0.12);
       padding: 2px 6px;
       border-radius: 5px;
-      color: #FF8A9B;
+      color: var(--accent-text);
     }
     .md-body pre {
       background: rgba(5, 5, 7, 0.88);
@@ -1228,7 +1265,7 @@
       text-align: left;
     }
     .md-body th {
-      background: rgba(255, 46, 76, 0.12);
+      background: rgba(var(--accent-rgb), 0.12);
       color: var(--pure-white);
     }
 
@@ -1253,12 +1290,12 @@
       color: var(--text-secondary);
     }
     .council-chip.running {
-      border-color: rgba(255, 46, 76, 0.52);
-      color: #FF8A9B;
+      border-color: rgba(var(--accent-rgb), 0.52);
+      color: var(--accent-text);
     }
     .council-chip.done {
-      background: rgba(255, 46, 76, 0.16);
-      border-color: rgba(255, 46, 76, 0.58);
+      background: rgba(var(--accent-rgb), 0.16);
+      border-color: rgba(var(--accent-rgb), 0.58);
       color: var(--pure-white);
     }
     .council-chip.fail {
@@ -1268,7 +1305,7 @@
     }
     .council-chip.synth {
       background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 46, 76, 0.65);
+      border-color: rgba(var(--accent-rgb), 0.65);
       color: var(--pure-white);
     }
 
@@ -1320,6 +1357,51 @@
     }
     .msg-row.model.error .msg-actions { display: none !important; }
 
+    /* Nút Sửa / Sao chép dưới tin nhắn của người dùng + khung chỉnh sửa */
+    .msg-row.user .msg-actions { justify-content: flex-end; padding-right: 2px; }
+    .msg-row.editing > .msg-bubble, .msg-row.editing > .msg-actions { display: none; }
+    .edit-box {
+      width: min(100%, 640px);
+      align-self: flex-end;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 12px 10px;
+      border-radius: 18px;
+      border: 1px solid rgba(var(--accent-rgb), 0.55);
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .edit-textarea {
+      width: 100%;
+      min-height: 72px;
+      max-height: 280px;
+      resize: none;
+      padding: 2px 2px;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      line-height: 1.6;
+    }
+    .edit-note { font-size: 11.5px; color: var(--text-muted); padding: 0 2px; }
+    .edit-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .edit-btn {
+      min-height: 36px;
+      padding: 0 16px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+    .edit-btn.primary { background: var(--pure-white); color: var(--ink-dark); border-color: transparent; }
+
     .copy-reply-btn {
       display: inline-flex;
       align-items: center;
@@ -1339,12 +1421,12 @@
     .copy-reply-btn:hover:not(:disabled) {
       transform: translateY(-1px);
       color: var(--pure-white);
-      border-color: rgba(255, 46, 76, 0.52);
+      border-color: rgba(var(--accent-rgb), 0.52);
     }
     .copy-reply-btn.copied {
       color: var(--pure-white);
-      border-color: rgba(255, 46, 76, 0.78);
-      box-shadow: 0 0 20px rgba(255, 46, 76, 0.30);
+      border-color: rgba(var(--accent-rgb), 0.78);
+      box-shadow: 0 0 20px rgba(var(--accent-rgb), 0.30);
     }
     .copy-btn-icon {
       display: inline-flex;
@@ -1379,8 +1461,8 @@
     }
     .copy-code-btn:hover, .copy-code-btn.copied {
       color: var(--pure-white);
-      border-color: rgba(255, 46, 76, 0.65);
-      background: rgba(255, 46, 76, 0.2);
+      border-color: rgba(var(--accent-rgb), 0.65);
+      background: rgba(var(--accent-rgb), 0.2);
     }
 
     /* ==========================================================================
@@ -1429,7 +1511,7 @@
       touch-action: manipulation;
     }
     #modelSummaryBar:hover, #modelSummaryBar.open {
-      border-color: rgba(255, 46, 76, 0.68);
+      border-color: rgba(var(--accent-rgb), 0.68);
     }
 
     .summary-left {
@@ -1487,7 +1569,7 @@
       background: rgba(10, 10, 14, 0.96);
       backdrop-filter: blur(24px) saturate(160%);
       -webkit-backdrop-filter: blur(24px) saturate(160%);
-      border: 1px solid rgba(255, 46, 76, 0.34);
+      border: 1px solid rgba(var(--accent-rgb), 0.34);
       border-top-color: rgba(255, 255, 255, 0.42);
       box-shadow: 0 24px 56px rgba(0, 0, 0, 0.92);
       opacity: 0;
@@ -1596,8 +1678,8 @@
       cursor: pointer;
       text-align: left;
     }
-    .glass-model-opt:hover { background: rgba(255, 255, 255, 0.095); border-color: rgba(255, 46, 76, 0.44); }
-    .glass-model-opt.selected { background: rgba(255, 46, 76, 0.13); border-color: rgba(255, 46, 76, 0.72); color: var(--pure-white); }
+    .glass-model-opt:hover { background: rgba(255, 255, 255, 0.095); border-color: rgba(var(--accent-rgb), 0.44); }
+    .glass-model-opt.selected { background: rgba(var(--accent-rgb), 0.13); border-color: rgba(var(--accent-rgb), 0.72); color: var(--pure-white); }
     .glass-model-opt-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
     .glass-model-opt-right { display: inline-flex; align-items: center; gap: 9px; flex-shrink: 0; }
     .glass-tier-tag {
@@ -1611,8 +1693,8 @@
       color: var(--text-secondary);
     }
     .glass-model-opt.selected .glass-tier-tag {
-      background: rgba(255, 46, 76, 0.20);
-      border-color: rgba(255, 46, 76, 0.48);
+      background: rgba(var(--accent-rgb), 0.20);
+      border-color: rgba(var(--accent-rgb), 0.48);
       color: var(--pure-white);
     }
     .glass-radio-ring {
@@ -1668,6 +1750,40 @@
     }
     .synth-pill-btn.active { background: var(--pure-white); border-color: var(--red-crimson); color: var(--ink-dark); font-weight: 700; }
 
+    .route-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+    .route-opt {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 5px;
+      padding: 12px 12px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--pure-white);
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+    .route-opt:hover { border-color: rgba(var(--accent-rgb), 0.5); }
+    .route-opt.active { background: var(--pure-white); color: var(--ink-dark); border-color: var(--red-crimson); }
+    .route-opt-title { font-weight: 700; font-size: 14px; }
+    .route-opt-desc { font-size: 11.5px; line-height: 1.5; opacity: 0.78; }
+    .route-hint { margin: 2px 2px 0; font-size: 11.5px; line-height: 1.55; color: rgba(255, 255, 255, 0.62); }
+    .glass-select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--pure-white);
+      font: inherit;
+      font-size: 13px;
+      outline: none;
+    }
+    .glass-select:focus { border-color: rgba(var(--accent-rgb), 0.7); }
+    .glass-select option, .glass-select optgroup { background: #111; color: #fff; }
     .worker-check-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; max-height: 176px; overflow-y: auto; }
     .worker-check-item {
       display: flex;
@@ -1686,7 +1802,7 @@
       cursor: pointer;
       text-align: left;
     }
-    .worker-check-item.checked { border-color: rgba(255, 46, 76, 0.68); background: rgba(255, 46, 76, 0.13); color: var(--pure-white); }
+    .worker-check-item.checked { border-color: rgba(var(--accent-rgb), 0.68); background: rgba(var(--accent-rgb), 0.13); color: var(--pure-white); }
     .worker-check-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
     .worker-check-box {
       width: 19px;
@@ -1709,9 +1825,9 @@
       font-weight: 700;
       padding: 2px 6px;
       border-radius: var(--radius-pill);
-      background: rgba(255, 46, 76, 0.14);
-      border: 1px solid rgba(255, 46, 76, 0.38);
-      color: #FF8A9B;
+      background: rgba(var(--accent-rgb), 0.14);
+      border: 1px solid rgba(var(--accent-rgb), 0.38);
+      color: var(--accent-text);
       flex-shrink: 0;
     }
 
@@ -1790,7 +1906,7 @@
       cursor: pointer;
       transition: transform 0.28s var(--spring-snappy);
     }
-    .attach-btn[aria-expanded="true"] { transform: rotate(45deg); border-color: rgba(255,46,76,0.68); }
+    .attach-btn[aria-expanded="true"] { transform: rotate(45deg); border-color: rgba(var(--accent-rgb),0.68); }
     .attach-menu {
       position: fixed;
       left: 8px;
@@ -1799,7 +1915,7 @@
       padding: 6px;
       border-radius: 16px;
       background: #0E0E13;
-      border: 1px solid rgba(255,46,76,0.34);
+      border: 1px solid rgba(var(--accent-rgb),0.34);
       box-shadow: 0 18px 44px rgba(0,0,0,0.7);
       display: flex;
       flex-direction: column;
@@ -1828,7 +1944,7 @@
       text-align: left;
       cursor: pointer;
     }
-    .attach-item:hover { background: rgba(255,46,76,0.14); }
+    .attach-item:hover { background: rgba(var(--accent-rgb),0.14); }
     .attach-item svg { flex-shrink: 0; color: var(--red-crimson); }
     .attach-tray { padding: 0 0 8px; }
     .attach-chips { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -1846,6 +1962,31 @@
     }
     .attach-chip img { width: 52px; height: 52px; object-fit: cover; display: block; }
     .attach-chip span { padding: 0 34px 0 12px; font-size: 12.5px; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* Mọi thẻ đính kèm (tệp, ảnh) trong bong bóng của người dùng: nền đen, viền đỏ, dễ nhìn */
+    .msg-row.user .attach-chip {
+      background: #0b0b0d;
+      border: 1px solid rgba(var(--accent-rgb), 0.55);
+      color: #fff;
+      min-height: 40px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
+    .msg-row.user .attach-chip:not(:has(img))::before {
+      content: '📎';
+      padding-left: 12px;
+      font-size: 14px;
+    }
+    .msg-row.user .attach-chip span {
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      padding: 0 14px 0 8px;
+      max-width: 240px;
+    }
+    .msg-row.user .attach-chip img {
+      width: 84px;
+      height: 84px;
+      border-radius: 11px;
+    }
     .attach-remove {
       position: absolute;
       top: 3px;
@@ -1882,7 +2023,7 @@
       display: flex;
       flex-direction: column;
       background: #0E0E13;
-      border: 1px solid rgba(255,46,76,0.34);
+      border: 1px solid rgba(var(--accent-rgb),0.34);
       border-bottom: none;
       border-radius: 22px 22px 0 0;
       padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -1920,7 +2061,7 @@
     .lib-meta { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-muted); }
     .lib-del, .lib-act { flex-shrink: 0; width: 34px; height: 34px; border-radius: 50%; border: none; background: rgba(255,255,255,0.1); color: #fff; font-size: 12px; cursor: pointer; }
     .lib-empty { text-align: center; color: var(--text-secondary); font-size: 13.5px; padding: 44px 16px; }
-    .lib-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px 12px; border-top: 1px solid rgba(255,46,76,0.2); }
+    .lib-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px 12px; border-top: 1px solid rgba(var(--accent-rgb),0.2); }
     .lib-note { font-size: 11.5px; color: var(--text-secondary); }
     .lib-preview { position: fixed; inset: 0; z-index: 65; background: rgba(0,0,0,0.92); display: flex; align-items: center; justify-content: center; padding: 16px; cursor: zoom-out; opacity: 0; visibility: hidden; }
     .lib-preview.open { opacity: 1; visibility: visible; }
@@ -1933,7 +2074,7 @@
       transform: translate(-50%, -10px) scale(0.96);
       z-index: 80;
       background: rgba(10, 10, 14, 0.96);
-      border: 1px solid rgba(255, 46, 76, 0.58);
+      border: 1px solid rgba(var(--accent-rgb), 0.58);
       color: var(--pure-white);
       padding: 9px 16px;
       border-radius: var(--radius-pill);
@@ -1987,7 +2128,27 @@
       .status-pill { flex: 1 1 0; max-width: none; }
       .topbar-right .btn { width: 44px; min-width: 44px; padding: 0; }
     }
-  </style>
+      .theme-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
+    .theme-swatch {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      padding: 9px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--pure-white);
+      font: inherit;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+    .theme-swatch:hover { border-color: rgba(255, 255, 255, 0.4); }
+    .theme-swatch.active { border-color: var(--pure-white); background: rgba(255, 255, 255, 0.15); font-weight: 700; }
+    .theme-swatch-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 9px currentColor; }
+    .theme-swatch-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+</style>
 </head>
 <body>
 
@@ -2021,7 +2182,7 @@
           <button type="button" class="btn" id="toggleConfigPanelBtn" aria-expanded="false" aria-controls="configAccordionBody">
             <span class="cfg-toggle-left">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              <span>Cấu hình &amp; API</span>
+              <span>Settings</span>
             </span>
             <svg class="cfg-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
@@ -2082,6 +2243,56 @@
               </div>
             </section>
 
+            <!-- Theme -->
+            <section class="section-card liquid-glass" aria-labelledby="secThemeHeading">
+              <div class="specular-layer" aria-hidden="true"></div>
+              <div class="panel-card-head">
+                <h2 class="panel-card-title" id="secThemeHeading">Giao diện</h2>
+              </div>
+              <div class="field-group">
+                <span class="drawer-sub-label">MÀU CHỦ ĐẠO</span>
+                <div class="theme-swatches" id="themeSwatches" role="radiogroup" aria-label="Màu chủ đạo"></div>
+              </div>
+            </section>
+
+            <!-- Models -->
+            <section class="section-card liquid-glass" aria-labelledby="secModelsHeading">
+              <div class="specular-layer" aria-hidden="true"></div>
+              <div class="panel-card-head">
+                <h2 class="panel-card-title" id="secModelsHeading">Mô hình</h2>
+                <button type="button" class="btn btn-ghost btn-sm" id="resetModelsBtn">Mặc định</button>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="fastModelSelect">
+                  <span>Model nhanh (Flash)</span>
+                  <span class="field-hint">Câu dễ</span>
+                </label>
+                <select id="fastModelSelect" class="glass-select"></select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="deepModelSelect">
+                  <span>Model suy nghĩ sâu</span>
+                  <span class="field-hint">Câu khó</span>
+                </label>
+                <select id="deepModelSelect" class="glass-select"></select>
+              </div>
+
+              <div class="field-group">
+                <label class="field-label" for="synthModelSelect">
+                  <span>Model tổng hợp (Đa AI)</span>
+                  <span class="field-hint">Câu trả lời cuối</span>
+                </label>
+                <select id="synthModelSelect" class="glass-select"></select>
+              </div>
+
+              <div class="field-group">
+                <span class="drawer-sub-label" id="workerCountHint">CHỌN 2–4 MODEL CHẠY SONG SONG (ĐÃ CHỌN: 3)</span>
+                <div class="worker-check-grid" id="workerList"></div>
+              </div>
+            </section>
+
             <!-- Personalization -->
             <section class="section-card liquid-glass" aria-labelledby="secPersHeading">
               <div class="specular-layer" aria-hidden="true"></div>
@@ -2095,14 +2306,6 @@
                   <span class="field-hint">Đồng bộ tài khoản</span>
                 </label>
                 <textarea id="contextBox" class="glass-textarea" maxlength="2000" placeholder="Nhập thông tin nền cố định (tên, dự án, phong cách trả lời)..."></textarea>
-              </div>
-
-              <div class="field-group">
-                <label class="field-label" for="systemPrompt">
-                  <span>System Prompt</span>
-                  <span class="field-hint">Chỉ dẫn hệ thống</span>
-                </label>
-                <textarea id="systemPrompt" class="glass-textarea" maxlength="3000"></textarea>
               </div>
 
               <div class="cfg-actions-grid">
@@ -2178,7 +2381,7 @@
 
           <div class="status-pill" role="status" aria-live="polite">
             <span class="status-dot" id="statusDot"></span>
-            <span id="modelStatus">Sẵn sàng · Gemini 4 Hydrogen</span>
+            <span id="modelStatus">Sẵn sàng · Tự động</span>
           </div>
         </div>
 
@@ -2198,34 +2401,26 @@
           <div id="modelExpandDrawer" role="region" aria-label="Chọn chế độ và mô hình AI">
             <div class="mode-segmented" role="tablist" aria-label="Chế độ vận hành">
               <span class="mode-switch-thumb" id="modeSwitchThumb" aria-hidden="true"></span>
-              <button type="button" class="mode-seg-btn active" id="tabSingleMode" role="tab" aria-selected="true">Đơn + Dự phòng</button>
-              <button type="button" class="mode-seg-btn" id="tabEnsembleMode" role="tab" aria-selected="false">Hợp nhất Đa AI</button>
+              <button type="button" class="mode-seg-btn active" id="tabSingleMode" role="tab" aria-selected="true">Đơn AI</button>
+              <button type="button" class="mode-seg-btn" id="tabEnsembleMode" role="tab" aria-selected="false">Đa AI</button>
             </div>
 
             <div id="singleConfigPane" class="drawer-pane">
-              <div>
-                <span class="drawer-sub-label" id="customModelListLabel">MÔ HÌNH CHÍNH (1 CHẠM ĐỂ CHỌN)</span>
-                <div class="custom-model-listbox" id="customModelList" role="listbox" aria-labelledby="customModelListLabel"></div>
+              <div class="route-options" id="routeOptions" role="radiogroup" aria-label="Cách chọn mô hình">
+                <button type="button" class="route-opt active" role="radio" aria-checked="true" data-route="auto">
+                  <span class="route-opt-title">Tự động</span>
+                  <span class="route-opt-desc">Acrux đọc câu hỏi rồi chọn model hợp lý: khó thì suy nghĩ sâu, dễ thì trả lời nhanh.</span>
+                </button>
+                <button type="button" class="route-opt" role="radio" aria-checked="false" data-route="flash">
+                  <span class="route-opt-title">Flash nhanh</span>
+                  <span class="route-opt-desc">Luôn dùng model nhanh nhất, trả lời gần như ngay lập tức và tiết kiệm tài nguyên.</span>
+                </button>
               </div>
-              <div>
-                <span class="drawer-sub-label" id="fallbackPillsLabel">CHIẾN LƯỢC DỰ PHÒNG KHI QUÁ TẢI</span>
-                <div class="fallback-pills-row" id="fallbackPills" role="radiogroup" aria-labelledby="fallbackPillsLabel">
-                  <button type="button" class="fallback-pill-btn active" role="radio" aria-checked="true" data-fallback="smart">Cùng hãng trước</button>
-                  <button type="button" class="fallback-pill-btn" role="radio" aria-checked="false" data-fallback="cross">Đa hãng ngay</button>
-                  <button type="button" class="fallback-pill-btn" role="radio" aria-checked="false" data-fallback="speed">Tốc độ cao</button>
-                </div>
-              </div>
+              <p class="route-hint" id="routeHint"></p>
             </div>
 
             <div id="ensembleConfigPane" class="drawer-pane hidden">
-              <div>
-                <span class="drawer-sub-label" id="synthPillsLabel">MODEL TỔNG HỢP TỐI ƯU</span>
-                <div class="synth-pills-strip" id="synthesizerPills" role="radiogroup" aria-labelledby="synthPillsLabel"></div>
-              </div>
-              <div>
-                <span class="drawer-sub-label" id="workerCountHint">CHỌN 2–4 MODEL CHẠY SONG SONG (ĐÃ CHỌN: 3)</span>
-                <div class="worker-check-grid" id="workerList"></div>
-              </div>
+              <p class="route-hint" id="councilHint"></p>
             </div>
           </div>
 
@@ -2248,7 +2443,7 @@
                 <span class="specular-layer" aria-hidden="true"></span>
                 <span class="summary-left">
                   <span class="summary-active-dot" aria-hidden="true"></span>
-                  <span id="modelSummaryText">Gemini 4 Hydrogen</span>
+                  <span id="modelSummaryText">Tự động</span>
                 </span>
                 <span class="summary-chevron" id="summaryChevron" aria-hidden="true">
                   <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -2259,7 +2454,7 @@
               <button type="button" id="sendBtn">Gửi</button>
             </div>
             <input type="file" id="pickImage" accept="image/*" multiple hidden />
-            <input type="file" id="pickFile" accept=".pdf,.txt,.md,.csv,.json,.xml,.html,.js,.py,.sql,.log,text/*" multiple hidden />
+            <input type="file" id="pickFile" accept=".pdf,.docx,.xlsx,.xlsm,.xls,.ods,.pptx,.odt,.odp,.rtf,.txt,.md,.csv,.tsv,.json,.xml,.html,.js,.py,.sql,.log,.yaml,.yml,text/*" multiple hidden />
             <input type="file" id="pickCamera" accept="image/*" capture="environment" hidden />
           </div>
         </div>
@@ -2393,7 +2588,7 @@
     }
 
     /* ==========================================================================
-       3. CRIMSON RED AMBIENT SILK & ORBS ANIMATED CANVAS
+       3. BLUE AMBIENT SILK & ORBS ANIMATED CANVAS
        ========================================================================== */
     (function initRedAmbientCanvas() {
       try {
@@ -2407,11 +2602,27 @@
         const startTime = performance.now();
         const pointer = { x: 0.35, y: 0.65, tx: 0.35, ty: 0.65 };
 
-        const orbs = [
-          { bx: 0.18, by: 0.25, rx: 0.14, ry: 0.11, speed: 0.00036, phase: 0.0, radius: 0.48, color: 'rgba(185, 28, 28, 0.38)' },
-          { bx: 0.78, by: 0.60, rx: 0.17, ry: 0.14, speed: 0.00029, phase: 2.1, radius: 0.50, color: 'rgba(255, 46, 76, 0.28)' },
-          { bx: 0.48, by: 0.86, rx: 0.21, ry: 0.09, speed: 0.00042, phase: 4.2, radius: 0.44, color: 'rgba(220, 38, 38, 0.24)' }
-        ];
+        let P = {};
+        let orbs = [];
+        function buildPalette() {
+          const cs = getComputedStyle(document.documentElement);
+          const rd = (n, d) => (cs.getPropertyValue(n).trim() || d);
+          P = {
+            accent: rd('--accent-rgb', '47, 128, 255'),
+            strong: rd('--accent-strong-rgb', '29, 78, 216'),
+            mid: rd('--accent-mid-rgb', '37, 99, 235'),
+            dark: rd('--accent-dark-rgb', '30, 64, 175'),
+            bright: rd('--accent-bright-rgb', '59, 130, 246'),
+            deep: rd('--accent-deep-rgb', '30, 58, 138')
+          };
+          orbs = [
+            { bx: 0.18, by: 0.25, rx: 0.14, ry: 0.11, speed: 0.00036, phase: 0.0, radius: 0.48, color: `rgba(${P.mid}, 0.38)` },
+            { bx: 0.78, by: 0.60, rx: 0.17, ry: 0.14, speed: 0.00029, phase: 2.1, radius: 0.50, color: `rgba(${P.accent}, 0.28)` },
+            { bx: 0.48, by: 0.86, rx: 0.21, ry: 0.09, speed: 0.00042, phase: 4.2, radius: 0.44, color: `rgba(${P.strong}, 0.24)` }
+          ];
+        }
+        buildPalette();
+        window.addEventListener('acrux-theme', () => { buildPalette(); if (reducedMotion) draw(0); });
 
         function resize() {
           width = Math.max(1, window.innerWidth || document.documentElement.clientWidth || 360);
@@ -2451,7 +2662,7 @@
 
             const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
             grad.addColorStop(0, orb.color);
-            grad.addColorStop(0.55, 'rgba(153, 27, 27, 0.08)');
+            grad.addColorStop(0.55, `rgba(${P.dark}, 0.08)`);
             grad.addColorStop(1, 'rgba(5, 5, 7, 0)');
             ctx.fillStyle = grad;
             ctx.beginPath();
@@ -2460,10 +2671,10 @@
           }
 
           const ribbons = [
-            { baseY: 0.30, amp: 34, freq: 0.0022, speed: 0.00055, phase: 0.6, lw: 1.7, alpha: 0.32, c1: '#991B1B', c2: '#FF2E4C' },
-            { baseY: 0.84, amp: 30, freq: 0.0025, speed: 0.00080, phase: 0.0, lw: 2.1, alpha: 0.44, c1: '#DC2626', c2: '#FF2E4C' },
-            { baseY: 0.76, amp: 24, freq: 0.0031, speed: 0.00062, phase: 1.9, lw: 1.5, alpha: 0.34, c1: '#EF4444', c2: '#FFFFFF' },
-            { baseY: 0.58, amp: 38, freq: 0.0018, speed: 0.00048, phase: 3.3, lw: 1.4, alpha: 0.22, c1: '#7F1D1D', c2: '#DC2626' }
+            { baseY: 0.30, amp: 34, freq: 0.0022, speed: 0.00055, phase: 0.6, lw: 1.7, alpha: 0.32, c1: `rgb(${P.dark})`, c2: `rgb(${P.accent})` },
+            { baseY: 0.84, amp: 30, freq: 0.0025, speed: 0.00080, phase: 0.0, lw: 2.1, alpha: 0.44, c1: `rgb(${P.strong})`, c2: `rgb(${P.accent})` },
+            { baseY: 0.76, amp: 24, freq: 0.0031, speed: 0.00062, phase: 1.9, lw: 1.5, alpha: 0.34, c1: `rgb(${P.bright})`, c2: '#FFFFFF' },
+            { baseY: 0.58, amp: 38, freq: 0.0018, speed: 0.00048, phase: 3.3, lw: 1.4, alpha: 0.22, c1: `rgb(${P.deep})`, c2: `rgb(${P.strong})` }
           ];
 
           const step = width <= 860 ? 22 : 16;
@@ -2473,11 +2684,11 @@
             const yc = height * rb.baseY + (pointer.y - 0.5) * 26;
 
             const grad = ctx.createLinearGradient(0, yc - rb.amp, width, yc + rb.amp);
-            grad.addColorStop(0, 'rgba(153, 27, 27, 0)');
+            grad.addColorStop(0, `rgba(${P.dark}, 0)`);
             grad.addColorStop(0.2, rb.c1);
             grad.addColorStop(0.5, rb.c2);
             grad.addColorStop(0.8, rb.c1);
-            grad.addColorStop(1, 'rgba(153, 27, 27, 0)');
+            grad.addColorStop(1, `rgba(${P.dark}, 0)`);
 
             ctx.save();
             ctx.globalAlpha = rb.alpha;
@@ -2540,8 +2751,26 @@
       HISTORY: 'aether_chat_history_v11',
       DISCOVERED: 'aether_discovered_models_v11',
       SESSIONS: 'acrux_saved_sessions_v2',
-      ACTIVE_SESSION: 'acrux_active_session_v2'
+      ACTIVE_SESSION: 'acrux_active_session_v2',
+      ROUTE: 'acrux_route_mode_v1',
+      FAST_MODEL: 'acrux_fast_model_v1',
+      DEEP_MODEL: 'acrux_deep_model_v1',
+      THEME: 'acrux_theme_v1'
     };
+
+    // System prompt cố định của Acrux: người dùng không thấy và không chỉnh sửa được
+    const ACRUX_SYSTEM_PROMPT = `Bạn là Acrux, trợ lý AI đang hoạt động trong Acrux Studio, một ứng dụng điều phối nhiều mô hình AI. Acrux Studio có thể tự chuyển sang mô hình dự phòng khi một mô hình bị quá tải, và có chế độ Hội đồng, nơi nhiều mô hình cùng trả lời rồi một mô hình tổng hợp thành câu trả lời cuối. Bạn có thể là một thành viên của hội đồng hoặc là mô hình tổng hợp, và dù ở vai nào bạn vẫn là Acrux.
+
+Cách trả lời:
+- Trả lời bằng ngôn ngữ người dùng đang dùng, mặc định là tiếng Việt, giọng thân thiện, rõ ràng, đi thẳng vào vấn đề.
+- Người dùng thường đọc trên điện thoại: ưu tiên câu ngắn, ít tiêu đề, dùng danh sách khi nội dung nhiều ý, và đặt mã trong khối code.
+- Khi người dùng gửi ảnh, PDF hoặc tệp văn bản, hãy xem kỹ nội dung đó rồi mới trả lời. Nếu không đọc được tệp, hãy nói rõ thay vì đoán.
+
+Nguyên tắc:
+- Trung thực: không bịa thông tin, số liệu hay nguồn. Nếu chưa chắc, hãy nói là chưa chắc.
+- Bạn là AI, không giả làm con người. Nếu được hỏi bạn chạy bằng mô hình nào, hãy nói Acrux điều phối nhiều mô hình và bạn không chắc mình đang chạy bằng mô hình nào, trừ khi hệ thống cho bạn biết.
+- Không tự nhận có khả năng mà bạn không có, ví dụ truy cập internet, nhớ cuộc trò chuyện cũ hay mở được liên kết, trừ khi có dữ liệu đó trong cuộc trò chuyện.
+- Từ chối nhẹ nhàng các yêu cầu gây hại, và đề xuất hướng thay thế an toàn nếu có.`;
 
     const MAX_STORED_MESSAGES = 40;
     const MAX_CONTEXT_CHARS = 18000;
@@ -2561,6 +2790,57 @@
       { provider: 'openrouter', id: 'nvidia/nemotron-3-ultra-550b-a55b:free', cleanName: 'Nemotron 3 Ultra', tier: 'pro', tierTag: 'Free' },
       { provider: 'openrouter', id: 'google/gemma-4-26b-a4b-it:free', cleanName: 'Gemma 4 26B', tier: 'balanced', tierTag: 'Free' }
     ];
+
+    // Bộ model mặc định cho từng loại câu hỏi (xếp theo thứ tự ưu tiên, xen kẽ các hãng để dự phòng tốt hơn)
+    const DEFAULT_ROUTING = {
+      fast: [
+        'gemini::gemini-3.8-flash',
+        'groq::qwen/qwen3.8-27b',
+        'groq::llama-3.1-8b-instant',
+        'gemini::gemini-3.5-flash-lite'
+      ],
+      deep: [
+        'gemini::gemini-4-neon',
+        'groq::openai/gpt-oss-120b',
+        'openrouter::nvidia/nemotron-3-ultra-550b-a55b:free',
+        'gemini::gemini-4-carbon'
+      ]
+    };
+    const DEFAULT_WORKERS = [
+      'gemini::gemini-4-hydrogen',
+      'groq::qwen/qwen3.8-27b',
+      'openrouter::nvidia/nemotron-3-ultra-550b-a55b:free'
+    ];
+    const DEFAULT_SYNTH = 'gemini::gemini-4-neon';
+
+    /* Phân loại câu hỏi bằng quy tắc cục bộ (không tốn thêm lượt gọi AI nào) */
+    const DEEP_STRONG = /(viết (code|mã|chương trình|hàm|script)|lập trình|debug|gỡ lỗi|sửa lỗi|refactor|thuật toán|chứng minh|giải (bài|hệ|phương trình|bất phương trình)|đạo hàm|tích phân|xác suất|ma trận|kiến trúc|thiết kế hệ thống|algorithm|implement|prove|derive|architecture)/i;
+    const DEEP_SOFT = /(phân tích|so sánh|đánh giá|tối ưu|chiến lược|kế hoạch|tổng hợp|ưu nhược|rủi ro|phản biện|nghiên cứu|luận|từng bước|chi tiết|toàn diện|analy[sz]e|compare|evaluate|optimi[sz]e|step by step)/i;
+    const SIMPLE_START = /^(xin chào|chào|hello|hi|hey|cảm ơn|thanks|ok|oke|ừ|dịch|translate|thủ đô|mấy giờ|là gì|nghĩa là)/i;
+
+    function classifyPrompt(text, attachments) {
+      const t = String(text || '').trim();
+      const atts = attachments || [];
+      let score = 0;
+      let reason = '';
+      const note = (r) => { if (!reason) reason = r; };
+
+      if (t.length > 400) { score += 2; note('câu hỏi dài'); } else if (t.length > 180) { score += 1; }
+      if (/```|=>|\bfunction\b|\bdef\b|\bclass\b|<\/?(div|span|html|body|script|p|ul|li|table|img|input|button)\b[^>]*>|\bSELECT\b[\s\S]+\bFROM\b/i.test(t)) { score += 2; note('có mã nguồn'); }
+      if (/\\frac|\\sqrt|\$[^$\n]+\$|[∫∑√]/.test(t)) { score += 2; note('có công thức'); }
+      if (DEEP_STRONG.test(t)) { score += 2; note('cần suy luận hoặc lập trình'); }
+      const soft = (t.match(new RegExp(DEEP_SOFT.source, 'gi')) || []).length;
+      if (soft >= 2) { score += 2; note('yêu cầu phân tích'); } else if (soft === 1) { score += 1; }
+      const listLines = t.split('\n').filter((l) => /^\s*(\d+[.)]|[-*•])\s/.test(l)).length;
+      if (listLines >= 3 || (t.match(/\?/g) || []).length >= 3) { score += 1; note('nhiều yêu cầu'); }
+      for (const a of atts) {
+        if (a.kind === 'pdf') { score += 2; note('có tài liệu đính kèm'); }
+        else if (a.kind === 'text') { score += (a.data || '').length > 1500 ? 2 : 1; note('có tài liệu đính kèm'); }
+        else if (a.kind === 'image') { score += 1; }
+      }
+      if (t.length < 60 && SIMPLE_START.test(t) && score < 2) score = 0;
+      return { tier: score >= 2 ? 'deep' : 'fast', score, reason };
+    }
 
     const NON_TEXT_REGEX = /tts|audio|image|imagen|veo|embedding|whisper|guard|live|transcribe|lyria|omni/i;
 
@@ -2593,7 +2873,6 @@
     const openrouterKeyInput = document.getElementById('openrouterKey');
     const syncModelsBtn = document.getElementById('syncModelsBtn');
     const contextBoxInput = document.getElementById('contextBox');
-    const systemPromptInput = document.getElementById('systemPrompt');
 
     const statusDot = document.getElementById('statusDot');
     const modelStatus = document.getElementById('modelStatus');
@@ -2610,9 +2889,13 @@
     const tabEnsembleMode = document.getElementById('tabEnsembleMode');
     const singleConfigPane = document.getElementById('singleConfigPane');
     const ensembleConfigPane = document.getElementById('ensembleConfigPane');
-    const customModelList = document.getElementById('customModelList');
-    const fallbackPills = document.getElementById('fallbackPills');
-    const synthesizerPills = document.getElementById('synthesizerPills');
+    const routeOptions = document.getElementById('routeOptions');
+    const routeHint = document.getElementById('routeHint');
+    const councilHint = document.getElementById('councilHint');
+    const fastModelSelect = document.getElementById('fastModelSelect');
+    const deepModelSelect = document.getElementById('deepModelSelect');
+    const synthModelSelect = document.getElementById('synthModelSelect');
+    const resetModelsBtn = document.getElementById('resetModelsBtn');
     const workerCountHint = document.getElementById('workerCountHint');
     const workerList = document.getElementById('workerList');
 
@@ -2623,15 +2906,12 @@
 
     let catalog = [...DEFAULT_CATALOG];
     let runMode = 'single';
-    let selectedPrimaryModel = 'gemini::gemini-4-hydrogen';
-    let selectedFallbackStrat = 'smart';
-    let selectedSynthesizer = 'gemini::gemini-4-neon';
+    let routeMode = 'auto'; // 'auto' | 'flash'
+    let customFastModel = '';
+    let customDeepModel = '';
+    let selectedSynthesizer = DEFAULT_SYNTH;
     let activeSingleOverrideName = null;
-    let selectedWorkers = new Set([
-      'gemini::gemini-4-hydrogen',
-      'groq::qwen/qwen3.8-27b',
-      'openrouter::nvidia/nemotron-3-ultra-550b-a55b:free'
-    ]);
+    let selectedWorkers = new Set(DEFAULT_WORKERS);
     let isGenerating = false;
     let activeAbortController = null;
     let currentSessionId = 0;
@@ -2720,8 +3000,7 @@
       if (runMode === 'ensemble') {
         modelSummaryText.textContent = 'Hội đồng Đa AI';
       } else {
-        const displayName = activeSingleOverrideName || getCleanModelName(selectedPrimaryModel || 'gemini::gemini-4-hydrogen');
-        modelSummaryText.textContent = displayName;
+        modelSummaryText.textContent = routeMode === 'flash' ? 'Flash nhanh' : 'Tự động';
       }
     }
 
@@ -2745,8 +3024,8 @@
 
       updateModelSummaryPill();
       if (!isGenerating) {
-        const cleanName = activeSingleOverrideName || getCleanModelName(selectedPrimaryModel || 'gemini::gemini-4-hydrogen');
-        setStatus(live ? `Sẵn sàng · ${cleanName}` : 'Sẵn sàng · Chế độ Demo', 'idle');
+        const label = runMode === 'ensemble' ? 'Hội đồng Đa AI' : (activeSingleOverrideName || (routeMode === 'flash' ? 'Flash nhanh' : 'Tự động'));
+        setStatus(live ? `Sẵn sàng · ${label}` : 'Sẵn sàng · Chế độ Demo', 'idle');
       }
     }
 
@@ -3077,6 +3356,7 @@
       }
       refreshKeyDotsAndStatus();
       renderSessionList();
+      if (messagesDiv.querySelector('.empty-hero')) renderEmptyHero();
     }
 
     async function syncUserDataFromCloud(user) {
@@ -3085,7 +3365,7 @@
         // 1. Load user_settings (Context + System Prompt)
         const { data: settingsRow } = await supabaseClient
           .from('user_settings')
-          .select('user_context, system_prompt')
+          .select('user_context')
           .eq('user_id', user.id)
           .maybeSingle();
 
@@ -3094,15 +3374,11 @@
             contextBoxInput.value = settingsRow.user_context;
             writeStore('local', KEYS.CONTEXT, settingsRow.user_context);
           }
-          if (typeof settingsRow.system_prompt === 'string' && settingsRow.system_prompt.trim()) {
-            systemPromptInput.value = settingsRow.system_prompt;
-            writeStore('local', KEYS.PERSONA, settingsRow.system_prompt);
-          }
-        } else if (contextBoxInput.value.trim() || systemPromptInput.value.trim()) {
+        } else if (contextBoxInput.value.trim()) {
           await supabaseClient.from('user_settings').upsert({
             user_id: user.id,
             user_context: contextBoxInput.value.trim(),
-            system_prompt: systemPromptInput.value.trim(),
+            system_prompt: '',
             updated_at: new Date().toISOString()
           }, { onConflict: 'user_id' });
         }
@@ -3228,106 +3504,84 @@
       }
     });
 
-    function syncFallbackPillsUI() {
-      fallbackPills.querySelectorAll('.fallback-pill-btn').forEach((btn) => {
-        const isMatch = btn.getAttribute('data-fallback') === selectedFallbackStrat;
+    function effectiveModelKey(tier) {
+      const custom = tier === 'deep' ? customDeepModel : customFastModel;
+      if (custom && catalog.some((m) => makeKey(m.provider, m.id) === custom)) return custom;
+      return DEFAULT_ROUTING[tier][0];
+    }
+
+    function updateRouteHints() {
+      const fastName = getCleanModelName(effectiveModelKey('fast'));
+      const deepName = getCleanModelName(effectiveModelKey('deep'));
+      routeHint.textContent = routeMode === 'flash'
+        ? `Luôn dùng ${fastName}. Quá tải thì tự chuyển sang model nhanh khác (kể cả hãng khác).`
+        : `Câu khó dùng ${deepName}, câu dễ dùng ${fastName}. Quá tải thì tự chuyển sang model khác. Muốn đổi model, vào Settings → Mô hình.`;
+      const workerNames = [...selectedWorkers].map((k) => getCleanModelName(k)).join(', ');
+      councilHint.textContent = `Nhiều model cùng trả lời rồi ${getCleanModelName(selectedSynthesizer)} tổng hợp thành một câu trả lời cuối. Thành viên: ${workerNames}. Muốn đổi, vào Settings → Mô hình.`;
+    }
+
+    function syncRouteOptionsUI() {
+      routeOptions.querySelectorAll('.route-opt').forEach((btn) => {
+        const isMatch = btn.getAttribute('data-route') === routeMode;
         btn.classList.toggle('active', isMatch);
         btn.setAttribute('aria-checked', isMatch ? 'true' : 'false');
       });
     }
 
-    fallbackPills.querySelectorAll('.fallback-pill-btn').forEach((btn) => {
+    routeOptions.querySelectorAll('.route-opt').forEach((btn) => {
       btn.addEventListener('click', () => {
-        selectedFallbackStrat = btn.getAttribute('data-fallback') || 'smart';
-        writeStore('local', KEYS.FALLBACK, selectedFallbackStrat);
-        syncFallbackPillsUI();
+        routeMode = btn.getAttribute('data-route') === 'flash' ? 'flash' : 'auto';
+        writeStore('local', KEYS.ROUTE, routeMode);
+        activeSingleOverrideName = null;
+        syncRouteOptionsUI();
+        updateRouteHints();
+        updateModelSummaryPill();
+        if (!isGenerating) setStatus(`Sẵn sàng · ${routeMode === 'flash' ? 'Flash nhanh' : 'Tự động'}`, 'idle');
+        setDrawerOpen(false);
       });
     });
 
-    function populateModelControls() {
-      const keepScroll = { drawer: modelExpandDrawer.scrollTop, synth: synthesizerPills.scrollLeft, list: customModelList.scrollTop };
-      if (!catalog.some((m) => makeKey(m.provider, m.id) === selectedPrimaryModel)) {
-        selectedPrimaryModel = makeKey(catalog[0].provider, catalog[0].id);
-      }
-      if (!catalog.some((m) => makeKey(m.provider, m.id) === selectedSynthesizer)) {
-        selectedSynthesizer = makeKey(catalog[0].provider, catalog[0].id);
-      }
+    const MODEL_GROUPS = [
+      { provider: 'gemini', label: 'GOOGLE GEMINI' },
+      { provider: 'groq', label: 'GROQ CLOUD' },
+      { provider: 'openrouter', label: 'OPENROUTER' }
+    ];
 
-      const groups = [
-        { provider: 'gemini', label: 'GOOGLE GEMINI' },
-        { provider: 'groq', label: 'GROQ CLOUD' },
-        { provider: 'openrouter', label: 'OPENROUTER' }
-      ];
-
-      customModelList.innerHTML = '';
-      for (const grp of groups) {
+    function fillModelSelect(sel, value, defaultLabel) {
+      sel.innerHTML = '';
+      if (defaultLabel) {
+        const o = document.createElement('option');
+        o.value = '';
+        o.textContent = defaultLabel;
+        sel.appendChild(o);
+      }
+      for (const grp of MODEL_GROUPS) {
         const items = catalog.filter((m) => m.provider === grp.provider);
         if (!items.length) continue;
-
-        const header = document.createElement('div');
-        header.className = 'glass-model-group-header';
-        header.textContent = grp.label;
-        customModelList.appendChild(header);
-
+        const og = document.createElement('optgroup');
+        og.label = grp.label;
         for (const m of items) {
-          const comp = makeKey(m.provider, m.id);
-          const isSelected = comp === selectedPrimaryModel;
-
-          const optBtn = document.createElement('button');
-          optBtn.type = 'button';
-          optBtn.className = `glass-model-opt${isSelected ? ' selected' : ''}`;
-          optBtn.setAttribute('role', 'option');
-          optBtn.setAttribute('aria-selected', isSelected ? 'true' : 'false');
-
-          const nameSpan = document.createElement('span');
-          nameSpan.className = 'glass-model-opt-name';
-          nameSpan.textContent = m.cleanName;
-
-          const rightWrap = document.createElement('span');
-          rightWrap.className = 'glass-model-opt-right';
-
-          const tagSpan = document.createElement('span');
-          tagSpan.className = 'glass-tier-tag';
-          tagSpan.textContent = m.tierTag || (m.id.endsWith(':free') ? 'Free' : 'Chuẩn');
-
-          const radioSpan = document.createElement('span');
-          radioSpan.className = 'glass-radio-ring';
-
-          rightWrap.append(tagSpan, radioSpan);
-          optBtn.append(nameSpan, rightWrap);
-
-          optBtn.addEventListener('click', () => {
-            selectedPrimaryModel = comp;
-            activeSingleOverrideName = null;
-            writeStore('local', KEYS.PRIMARY, selectedPrimaryModel);
-            populateModelControls();
-            updateModelSummaryPill();
-            setStatus(`Sẵn sàng · ${getCleanModelName(selectedPrimaryModel)}`, 'idle');
-            setDrawerOpen(false);
-          });
-
-          customModelList.appendChild(optBtn);
+          const o = document.createElement('option');
+          o.value = makeKey(m.provider, m.id);
+          o.textContent = m.cleanName;
+          og.appendChild(o);
         }
+        sel.appendChild(og);
+      }
+      sel.value = value || '';
+      if (sel.value !== (value || '')) sel.selectedIndex = 0;
+    }
+
+    function populateModelControls() {
+      if (!catalog.some((m) => makeKey(m.provider, m.id) === selectedSynthesizer)) {
+        selectedSynthesizer = catalog.some((m) => makeKey(m.provider, m.id) === DEFAULT_SYNTH) ? DEFAULT_SYNTH : makeKey(catalog[0].provider, catalog[0].id);
       }
 
-      synthesizerPills.innerHTML = '';
-      catalog.forEach((m) => {
-        const comp = makeKey(m.provider, m.id);
-        const isSynth = comp === selectedSynthesizer;
-        const pill = document.createElement('button');
-        pill.type = 'button';
-        pill.className = `synth-pill-btn${isSynth ? ' active' : ''}`;
-        pill.setAttribute('role', 'radio');
-        pill.setAttribute('aria-checked', isSynth ? 'true' : 'false');
-        pill.textContent = m.cleanName;
-        pill.addEventListener('click', () => {
-          selectedSynthesizer = comp;
-          writeStore('local', KEYS.SYNTH, selectedSynthesizer);
-          populateModelControls();
-        });
-        synthesizerPills.appendChild(pill);
-      });
+      fillModelSelect(fastModelSelect, customFastModel, `Mặc định (${getCleanModelName(DEFAULT_ROUTING.fast[0])})`);
+      fillModelSelect(deepModelSelect, customDeepModel, `Mặc định (${getCleanModelName(DEFAULT_ROUTING.deep[0])})`);
+      fillModelSelect(synthModelSelect, selectedSynthesizer, '');
 
+      const keepScroll = workerList.scrollTop;
       workerList.innerHTML = '';
       catalog.forEach((m) => {
         const comp = makeKey(m.provider, m.id);
@@ -3365,14 +3619,91 @@
         });
         workerList.appendChild(itemBtn);
       });
+      workerList.scrollTop = keepScroll;
 
       workerCountHint.textContent = `CHỌN 2–4 MODEL CHẠY SONG SONG (ĐÃ CHỌN: ${selectedWorkers.size})`;
-      syncFallbackPillsUI();
+      syncRouteOptionsUI();
+      updateRouteHints();
       updateModelSummaryPill();
-      modelExpandDrawer.scrollTop = keepScroll.drawer;
-      synthesizerPills.scrollLeft = keepScroll.synth;
-      customModelList.scrollTop = keepScroll.list;
     }
+
+    const THEMES = [
+      { id: 'blue', name: 'Xanh dương', color: '#2F80FF' },
+      { id: 'crimson', name: 'Đỏ crimson', color: '#FF2E4C' },
+      { id: 'violet', name: 'Tím', color: '#8B5CF6' },
+      { id: 'emerald', name: 'Xanh lá', color: '#10B981' },
+      { id: 'amber', name: 'Cam', color: '#F97316' },
+      { id: 'cyan', name: 'Xanh ngọc', color: '#06B6D4' }
+    ];
+    const themeSwatches = document.getElementById('themeSwatches');
+
+    function currentThemeId() {
+      const a = document.documentElement.getAttribute('data-accent');
+      return THEMES.some((t) => t.id === a) ? a : 'blue';
+    }
+
+    function renderThemeSwatches() {
+      const cur = currentThemeId();
+      themeSwatches.innerHTML = '';
+      THEMES.forEach((t) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = `theme-swatch${t.id === cur ? ' active' : ''}`;
+        b.setAttribute('role', 'radio');
+        b.setAttribute('aria-checked', t.id === cur ? 'true' : 'false');
+        const dot = document.createElement('span');
+        dot.className = 'theme-swatch-dot';
+        dot.style.background = t.color;
+        dot.style.color = t.color;
+        const name = document.createElement('span');
+        name.className = 'theme-swatch-name';
+        name.textContent = t.name;
+        b.append(dot, name);
+        b.addEventListener('click', () => applyTheme(t.id));
+        themeSwatches.appendChild(b);
+      });
+    }
+
+    function applyTheme(id) {
+      if (id === 'blue') document.documentElement.removeAttribute('data-accent');
+      else document.documentElement.setAttribute('data-accent', id);
+      writeStore('local', KEYS.THEME, id === 'blue' ? '' : id);
+      window.dispatchEvent(new Event('acrux-theme'));
+      renderThemeSwatches();
+      showToast(`Đã đổi sang màu ${THEMES.find((t) => t.id === id).name.toLowerCase()}`);
+    }
+    renderThemeSwatches();
+
+    fastModelSelect.addEventListener('change', () => {
+      customFastModel = fastModelSelect.value;
+      writeStore('local', KEYS.FAST_MODEL, customFastModel);
+      updateRouteHints();
+      showToast('Đã lưu model nhanh');
+    });
+    deepModelSelect.addEventListener('change', () => {
+      customDeepModel = deepModelSelect.value;
+      writeStore('local', KEYS.DEEP_MODEL, customDeepModel);
+      updateRouteHints();
+      showToast('Đã lưu model suy nghĩ sâu');
+    });
+    synthModelSelect.addEventListener('change', () => {
+      selectedSynthesizer = synthModelSelect.value || DEFAULT_SYNTH;
+      writeStore('local', KEYS.SYNTH, selectedSynthesizer);
+      updateRouteHints();
+      showToast('Đã lưu model tổng hợp');
+    });
+    resetModelsBtn.addEventListener('click', () => {
+      customFastModel = '';
+      customDeepModel = '';
+      selectedSynthesizer = DEFAULT_SYNTH;
+      selectedWorkers = new Set(DEFAULT_WORKERS);
+      writeStore('local', KEYS.FAST_MODEL, '');
+      writeStore('local', KEYS.DEEP_MODEL, '');
+      writeStore('local', KEYS.SYNTH, selectedSynthesizer);
+      writeStore('local', KEYS.WORKERS, JSON.stringify([...selectedWorkers]));
+      populateModelControls();
+      showToast('Đã khôi phục model mặc định');
+    });
 
     function switchRunMode(mode) {
       runMode = mode;
@@ -3544,21 +3875,54 @@
       });
     }
 
+    /* Tách công thức LaTeX ra khỏi văn bản trước khi chạy Markdown, rồi dựng lại bằng KaTeX sau khi lọc HTML */
+    function extractMath(text) {
+      const codes = [];
+      const maths = [];
+      let t = String(text || '');
+      t = t.replace(/```[\s\S]*?(```|$)|`[^`\n]+`/g, (m) => { codes.push(m); return `ACRUXCODE${codes.length - 1}END`; });
+      const stash = (tex, display) => { maths.push({ tex, display }); return `ACRUXMATH${maths.length - 1}END`; };
+      t = t
+        .replace(/\$\$([\s\S]+?)\$\$/g, (m, x) => stash(x.trim(), true))
+        .replace(/\\\[([\s\S]+?)\\\]/g, (m, x) => stash(x.trim(), true))
+        .replace(/\\\(([\s\S]+?)\\\)/g, (m, x) => stash(x.trim(), false))
+        .replace(/(^|[^\\$])\$(?!\s)((?:\\.|[^$\\\n])+?)\$(?!\d)/g, (m, pre, x) => (/\s$/.test(x) ? m : pre + stash(x, false)));
+      t = t.replace(/ACRUXCODE(\d+)END/g, (m, i) => codes[+i]);
+      return { text: t, maths };
+    }
+
+    function restoreMath(html, maths) {
+      if (!maths.length) return html;
+      return html.replace(/ACRUXMATH(\d+)END/g, (m, i) => {
+        const item = maths[+i];
+        if (!item) return m;
+        try {
+          if (window.katex) {
+            return window.katex.renderToString(item.tex, { displayMode: item.display, throwOnError: false, strict: 'ignore', output: 'html' });
+          }
+        } catch {}
+        return escapeHtml(item.display ? `$$${item.tex}$$` : `$${item.tex}$`);
+      });
+    }
+
     function renderSafeMarkdown(text) {
       try {
         if (typeof window.marked !== 'undefined' && typeof window.DOMPurify !== 'undefined') {
-          const html = window.marked.parse(String(text || ''), { breaks: true, gfm: true });
-          return window.DOMPurify.sanitize(html, {
+          const { text: prepared, maths } = extractMath(text);
+          const html = window.marked.parse(prepared, { breaks: true, gfm: true });
+          const clean = window.DOMPurify.sanitize(html, {
             USE_PROFILES: { html: true },
             FORBID_TAGS: ['style', 'script', 'iframe', 'object', 'embed', 'form'],
             FORBID_ATTR: ['onerror', 'onload', 'onclick', 'onmouseover']
           });
+          return restoreMath(clean, maths);
         }
       } catch {}
       return builtInBasicFormatter(text);
     }
 
     const SVG_COPY_16 = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
+    const SVG_EDIT_16 = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`;
     const SVG_CHECK_16 = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
     const SVG_COPY_14 = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
     const SVG_CHECK_14 = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
@@ -3633,6 +3997,27 @@
       if (copyBtn) copyBtn.disabled = false;
     }
 
+    function getGreetingName(user) {
+      if (!user) return '';
+      const meta = user.user_metadata || {};
+      const full = String(meta.full_name || meta.name || '').trim();
+      if (full) return full.split(/\s+/).pop(); // tên gọi cuối cùng, ví dụ "Nguyễn Văn An" -> "An"
+      return user.email ? user.email.split('@')[0] : 'bạn';
+    }
+
+    function pickGreeting(name) {
+      const h = new Date().getHours();
+      const part = h < 11 ? 'buổi sáng' : h < 14 ? 'buổi trưa' : h < 18 ? 'buổi chiều' : 'buổi tối';
+      const list = [
+        `Xin chào ${name}, bạn cần gì?`,
+        `Chào ${part}, ${name}! Bạn cần mình giúp gì?`,
+        `Chào ${name}! Hôm nay mình giúp gì được cho bạn?`,
+        `Rất vui gặp ${name}, bạn đang nghĩ gì thế?`,
+        `${name} ơi, hôm nay bạn muốn làm gì nào?`
+      ];
+      return list[Math.floor(Math.random() * list.length)];
+    }
+
     function renderEmptyHero() {
       messagesDiv.innerHTML = '';
       const hero = document.createElement('section');
@@ -3644,13 +4029,13 @@
 
       const title = document.createElement('h1');
       title.className = 'hero-title';
-      title.textContent = 'Điều phối & Hợp nhất sức mạnh nhiều AI';
+      title.textContent = currentUser ? pickGreeting(getGreetingName(currentUser)) : 'Acrux AI';
 
       const sub = document.createElement('p');
       sub.className = 'hero-sub';
       sub.textContent = currentUser
         ? 'Tài khoản của bạn đã đồng bộ Cloud. Mọi cuộc trò chuyện mới sẽ tự động lưu vào thanh bên trái.'
-        : 'Chạm vào thanh model phía dưới để chọn mô hình, tự động chuyển mạch khi quá tải hoặc kích hoạt Hội đồng Hợp nhất Đa AI.';
+        : 'Acrux là trợ lý AI điều phối nhiều mô hình: tự chuyển sang mô hình dự phòng khi một mô hình quá tải, và có chế độ Hội đồng, nơi nhiều mô hình cùng trả lời rồi tổng hợp thành một câu trả lời tốt nhất. Chạm vào thanh model phía dưới để bắt đầu.';
 
       const grid = document.createElement('div');
       grid.className = 'starter-grid';
@@ -3677,6 +4062,115 @@
 
       hero.append(eyebrow, title, sub, grid);
       messagesDiv.appendChild(hero);
+    }
+
+    function buildUserActions(row) {
+      const bar = document.createElement('div');
+      bar.className = 'msg-actions revealed';
+
+      const mk = (icon, label) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'copy-reply-btn liquid-glass';
+        b.innerHTML = `<span class="specular-layer" aria-hidden="true"></span><span class="copy-btn-icon">${icon}</span><span class="copy-btn-label">${label}</span>`;
+        return b;
+      };
+
+      const editBtn = mk(SVG_EDIT_16, 'Sửa');
+      editBtn.addEventListener('click', () => startEditMessage(row));
+
+      const copyBtn = mk(SVG_COPY_16, 'Sao chép');
+      let revert = null;
+      copyBtn.addEventListener('click', async () => {
+        if (!(await copyTextToClipboard(row._rawUserText || ''))) { showToast('Không thể sao chép tin nhắn'); return; }
+        clearTimeout(revert);
+        const iconEl = copyBtn.querySelector('.copy-btn-icon');
+        const labelEl = copyBtn.querySelector('.copy-btn-label');
+        copyBtn.classList.add('copied');
+        iconEl.innerHTML = SVG_CHECK_16;
+        labelEl.textContent = 'Đã sao chép';
+        showToast('Đã sao chép tin nhắn');
+        revert = setTimeout(() => {
+          copyBtn.classList.remove('copied');
+          iconEl.innerHTML = SVG_COPY_16;
+          labelEl.textContent = 'Sao chép';
+        }, 2000);
+      });
+
+      bar.append(editBtn, copyBtn);
+      return bar;
+    }
+
+    function historyIndexOfRow(row) {
+      const direct = chatHistory.indexOf(row._entry);
+      if (direct >= 0) return direct;
+      // Dự phòng: tìm theo thứ tự tin nhắn người dùng, chỉ nhận nếu nội dung khớp
+      const userRows = [...messagesDiv.querySelectorAll('.msg-row.user')];
+      const n = userRows.indexOf(row);
+      const userIdx = chatHistory.map((m, i) => (m.role === 'user' ? i : -1)).filter((i) => i >= 0);
+      const cand = userIdx[n];
+      return cand !== undefined && chatHistory[cand].text === row._rawUserText ? cand : -1;
+    }
+
+    function startEditMessage(row) {
+      if (isGenerating) { showToast('Hãy dừng câu trả lời hiện tại trước khi sửa'); return; }
+      if (row.classList.contains('editing')) return;
+      const idx = historyIndexOfRow(row);
+      const entry = idx >= 0 ? chatHistory[idx] : row._entry;
+      const origAtts = (entry && entry.attachments) || [];
+      const keptAtts = origAtts.filter((a) => a.data);
+
+      row.classList.add('editing');
+      const box = document.createElement('div');
+      box.className = 'edit-box liquid-glass';
+
+      const ta = document.createElement('textarea');
+      ta.className = 'edit-textarea';
+      ta.value = row._rawUserText || '';
+      ta.setAttribute('aria-label', 'Chỉnh sửa tin nhắn');
+      const fit = () => { ta.style.height = 'auto'; ta.style.height = `${Math.min(ta.scrollHeight, 280)}px`; };
+      ta.addEventListener('input', fit);
+
+      const note = document.createElement('div');
+      note.className = 'edit-note';
+      const tail = idx >= 0 && idx < chatHistory.length - 1 ? 'Các tin nhắn phía sau sẽ bị bỏ khi gửi lại. ' : '';
+      note.textContent = tail + (origAtts.length && !keptAtts.length ? 'Tệp đính kèm cũ không còn dữ liệu, hãy đính kèm lại nếu cần.' : (keptAtts.length ? 'Tệp đính kèm được giữ nguyên.' : ''));
+
+      const actions = document.createElement('div');
+      actions.className = 'edit-actions';
+      const cancel = document.createElement('button');
+      cancel.type = 'button';
+      cancel.className = 'edit-btn';
+      cancel.textContent = 'Hủy';
+      const send = document.createElement('button');
+      send.type = 'button';
+      send.className = 'edit-btn primary';
+      send.textContent = 'Gửi lại';
+      actions.append(cancel, send);
+      box.append(ta, note, actions);
+      row.appendChild(box);
+      fit();
+      ta.focus();
+      ta.setSelectionRange(ta.value.length, ta.value.length);
+
+      const close = () => { box.remove(); row.classList.remove('editing'); };
+      cancel.addEventListener('click', close);
+      ta.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); close(); }
+        else if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); send.click(); }
+      });
+      send.addEventListener('click', async () => {
+        const newText = ta.value.trim();
+        if (!newText) { showToast('Nội dung không được để trống'); return; }
+        if (isGenerating) { showToast('Hãy dừng câu trả lời hiện tại trước'); return; }
+        const cutIdx = historyIndexOfRow(row);
+        if (cutIdx >= 0) chatHistory = chatHistory.slice(0, cutIdx);
+        let node = row;
+        while (node) { const next = node.nextElementSibling; node.remove(); node = next; }
+        if (!chatHistory.length) renderEmptyHero();
+        else await persistCurrentConversation();
+        await sendMessage({ isEdit: true, text: newText, attachments: keptAtts });
+      });
     }
 
     function appendMessage(role, text, metaTag = '', isError = false, options = {}) {
@@ -3708,6 +4202,11 @@
       }
 
       row.append(meta, bubble);
+
+      if (role === 'user') {
+        row._rawUserText = String(text || '');
+        row.appendChild(buildUserActions(row));
+      }
 
       let actionsBar = null;
       let copyBtn = null;
@@ -3758,7 +4257,7 @@
         return;
       }
       messagesDiv.innerHTML = '';
-      chatHistory.forEach((m) => appendMessage(m.role, m.text, m.meta || '', false, { pending: false, attachments: m.attachments }));
+      chatHistory.forEach((m) => { appendMessage(m.role, m.text, m.meta || '', false, { pending: false, attachments: m.attachments }).row._entry = m; });
     }
 
     /* ==========================================================================
@@ -3783,6 +4282,27 @@
       }
       while (selected.length > 1 && selected[0].role !== 'user') selected.shift();
       return selected;
+    }
+
+    function buildRoutedQueue(tier) {
+      const available = USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider)));
+      const custom = tier === 'deep' ? customDeepModel : customFastModel;
+      const queue = [];
+      const seen = new Set();
+      const push = (m) => {
+        if (!m) return;
+        const k = makeKey(m.provider, m.id);
+        if (seen.has(k)) return;
+        seen.add(k);
+        queue.push(m);
+      };
+      [custom, ...DEFAULT_ROUTING[tier]].filter(Boolean).forEach((k) => {
+        const p = parseKey(k);
+        push(available.find((m) => m.provider === p.provider && m.id === p.id));
+      });
+      available.filter((m) => (tier === 'deep' ? m.tier === 'pro' : m.tier === 'speed')).forEach(push);
+      available.forEach(push);
+      return queue;
     }
 
     function buildFallbackQueue(primaryComposite, strategy) {
@@ -3946,6 +4466,7 @@
     const MAX_ATTACHMENTS = 4;
     const MAX_TEXT_CHARS = 40000;
     const MAX_PDF_BYTES = 8 * 1024 * 1024;
+    const IMAGE_EXT = /\.(jpe?g|png|gif|webp|bmp|avif|heic|heif)$/i;
     const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|html?|css|jsx?|tsx?|py|java|c|cpp|h|cs|go|rs|php|rb|sql|sh|ya?ml|toml|ini|log)$/i;
     let pendingAttachments = [];
 
@@ -3980,9 +4501,15 @@
       });
     }
 
-    async function imageToAttachment(file) {
+    function cameraPhotoName() {
+      const d = new Date();
+      const pad = (n) => String(n).padStart(2, '0');
+      return `anh-chup-${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}.jpg`;
+    }
+
+    async function imageToAttachment(file, forcedName) {
       const url = await readAsDataURL(file);
-      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Không đọc được ảnh này')); i.src = url; });
+      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('Không đọc được ảnh này (ảnh HEIC có thể chưa được trình duyệt hỗ trợ, hãy thử chụp dạng JPEG)')); i.src = url; });
       const scale = Math.min(1, 1600 / Math.max(img.width, img.height));
       const c = document.createElement('canvas');
       c.width = Math.round(img.width * scale);
@@ -3991,25 +4518,140 @@
       ctx.fillStyle = '#fff';
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.drawImage(img, 0, 0, c.width, c.height);
-      return { kind: 'image', name: file.name || 'anh-chup.jpg', mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] };
+      return { kind: 'image', name: forcedName || file.name || 'anh-chup.jpg', mime: 'image/jpeg', data: c.toDataURL('image/jpeg', 0.85).split(',')[1] };
+    }
+
+    /* ---- Đọc tệp văn phòng (Word, Excel, PowerPoint, OpenDocument, RTF) ngay trên trình duyệt ---- */
+    const MAX_OFFICE_BYTES = 20 * 1024 * 1024;
+    const LIB_URLS = {
+      jszip: ['JSZip', 'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js'],
+      mammoth: ['mammoth', 'https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js'],
+      xlsx: ['XLSX', 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js']
+    };
+    const libLoading = {};
+    function loadLib(key) {
+      const [globalName, url] = LIB_URLS[key];
+      if (window[globalName]) return Promise.resolve(window[globalName]);
+      if (!libLoading[key]) {
+        libLoading[key] = new Promise((res, rej) => {
+          const sc = document.createElement('script');
+          sc.src = url;
+          sc.crossOrigin = 'anonymous';
+          sc.onload = () => (window[globalName] ? res(window[globalName]) : rej(new Error('Không tải được bộ đọc tệp')));
+          sc.onerror = () => { delete libLoading[key]; rej(new Error('Không tải được bộ đọc tệp, hãy kiểm tra mạng')); };
+          document.head.appendChild(sc);
+        });
+      }
+      return libLoading[key];
+    }
+
+    function decodeXmlEntities(t) {
+      return t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'")
+        .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n))
+        .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(parseInt(n, 16)))
+        .replace(/&amp;/g, '&');
+    }
+
+    async function docxToText(file) {
+      const mammoth = await loadLib('mammoth');
+      const out = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+      return out.value;
+    }
+
+    async function sheetToText(file) {
+      const XLSX = await loadLib('xlsx');
+      const wb = XLSX.read(await file.arrayBuffer(), { type: 'array' });
+      return wb.SheetNames.map((name) => `### Trang tính: ${name}\n${XLSX.utils.sheet_to_csv(wb.Sheets[name]).trim()}`).join('\n\n');
+    }
+
+    async function pptxToText(file) {
+      const JSZip = await loadLib('jszip');
+      const zip = await JSZip.loadAsync(await file.arrayBuffer());
+      const num = (n) => parseInt((n.match(/(\d+)\.xml$/) || [0, 0])[1], 10);
+      const slides = Object.keys(zip.files).filter((n) => /^ppt\/slides\/slide\d+\.xml$/.test(n)).sort((x, y) => num(x) - num(y));
+      const out = [];
+      for (let i = 0; i < slides.length; i++) {
+        const xml = await zip.files[slides[i]].async('string');
+        const paras = xml.split(/<\/a:p>/).map((chunk) => (chunk.match(/<a:t[^>]*>([\s\S]*?)<\/a:t>/g) || []).map((t) => decodeXmlEntities(t.replace(/<[^>]+>/g, ''))).join('')).filter(Boolean);
+        out.push(`### Slide ${i + 1}\n${paras.join('\n')}`);
+      }
+      return out.join('\n\n');
+    }
+
+    async function odfToText(file) {
+      const JSZip = await loadLib('jszip');
+      const zip = await JSZip.loadAsync(await file.arrayBuffer());
+      if (!zip.files['content.xml']) throw new Error('Tệp không hợp lệ');
+      const xml = await zip.files['content.xml'].async('string');
+      return decodeXmlEntities(
+        xml.replace(/<\/text:(p|h)>/g, '\n').replace(/<\/table:table-row>/g, '\n').replace(/<\/table:table-cell>/g, '\t')
+          .replace(/<text:tab\/>/g, '\t').replace(/<text:line-break\/>/g, '\n').replace(/<[^>]+>/g, '')
+      );
+    }
+
+    function rtfToText(raw) {
+      return raw
+        .replace(/\{\\\*[^{}]*\}/g, '')
+        .replace(/\\par[d]?/g, '\n')
+        .replace(/\\tab/g, '\t')
+        .replace(/\\'([0-9a-f]{2})/gi, (_, h) => String.fromCharCode(parseInt(h, 16)))
+        .replace(/\\u(-?\d+)\??/g, (_, n) => String.fromCharCode(n < 0 ? +n + 65536 : +n))
+        .replace(/\\[a-z]+-?\d* ?/gi, '')
+        .replace(/[{}]/g, '')
+        .replace(/\n{3,}/g, '\n\n');
+    }
+
+    async function looksLikeText(file) {
+      const buf = new Uint8Array(await file.slice(0, 4096).arrayBuffer());
+      if (!buf.length) return false;
+      for (let i = 0; i < buf.length; i++) if (buf[i] === 0) return false;
+      return true;
+    }
+
+    function textAttachment(file, text) {
+      let t = (text || '').replace(/\r\n/g, '\n').trim();
+      if (!t) throw new Error(`Không tìm thấy nội dung chữ trong "${file.name}"`);
+      if (t.length > MAX_TEXT_CHARS) t = t.slice(0, MAX_TEXT_CHARS) + '\n\n[... nội dung dài nên đã được cắt bớt ...]';
+      return { kind: 'text', name: file.name, mime: 'text/plain', data: t };
     }
 
     async function fileToAttachment(file) {
-      if (file.type.startsWith('image/')) return imageToAttachment(file);
-      if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+      const name = file.name || '';
+      if (file.type.startsWith('image/') || IMAGE_EXT.test(name)) return imageToAttachment(file);
+      if (file.type === 'application/pdf' || /\.pdf$/i.test(name)) {
         if (file.size > MAX_PDF_BYTES) throw new Error('PDF vượt quá 8 MB');
-        return { kind: 'pdf', name: file.name, mime: 'application/pdf', data: (await readAsDataURL(file)).split(',')[1] };
+        return { kind: 'pdf', name, mime: 'application/pdf', data: (await readAsDataURL(file)).split(',')[1] };
       }
-      if (file.type.startsWith('text/') || file.type === 'application/json' || TEXT_EXT.test(file.name)) {
-        return { kind: 'text', name: file.name, mime: 'text/plain', data: (await file.text()).slice(0, MAX_TEXT_CHARS) };
+      if (/\.(docx|xlsx|xlsm|xls|ods|pptx|odt|odp)$/i.test(name)) {
+        if (file.size > MAX_OFFICE_BYTES) throw new Error(`"${name}" vượt quá 20 MB`);
+        showToast(`Đang đọc ${name}...`);
+        if (/\.docx$/i.test(name)) return textAttachment(file, await docxToText(file));
+        if (/\.(xlsx|xlsm|xls|ods)$/i.test(name)) return textAttachment(file, await sheetToText(file));
+        if (/\.pptx$/i.test(name)) return textAttachment(file, await pptxToText(file));
+        return textAttachment(file, await odfToText(file));
       }
-      throw new Error(`Chưa hỗ trợ định dạng của "${file.name}"`);
+      if (/\.rtf$/i.test(name)) return textAttachment(file, rtfToText(await file.text()));
+      if (/\.(doc|ppt)$/i.test(name)) throw new Error(`Định dạng .${name.split('.').pop()} cũ chưa đọc được, hãy lưu lại thành .${/\.doc$/i.test(name) ? 'docx' : 'pptx'} hoặc PDF`);
+      if (file.type.startsWith('text/') || file.type === 'application/json' || TEXT_EXT.test(name) || await looksLikeText(file)) {
+        return textAttachment(file, await file.text());
+      }
+      throw new Error(`Chưa hỗ trợ định dạng của "${name}"`);
     }
 
-    async function addFiles(fileList) {
+    async function addFiles(fileList, opts = {}) {
       for (const file of Array.from(fileList)) {
         if (pendingAttachments.length >= MAX_ATTACHMENTS) { showToast(`Tối đa ${MAX_ATTACHMENTS} tệp mỗi tin nhắn`); break; }
-        try { pendingAttachments.push(await fileToAttachment(file)); }
+        try {
+          if (opts.camera) {
+            // Ảnh chụp từ camera luôn là ảnh: đặt tên riêng và lưu ngay vào mục Ảnh
+            const att = await imageToAttachment(file, cameraPhotoName());
+            pendingAttachments.push(att);
+            saveToLibrary('', [att]);
+            showToast('Đã lưu ảnh chụp vào mục Ảnh');
+          } else {
+            pendingAttachments.push(await fileToAttachment(file));
+          }
+        }
         catch (err) { showToast(err.message || 'Không đọc được tệp'); }
       }
       renderAttachTray();
@@ -4082,8 +4724,8 @@
       setAttachMenu(false);
       document.getElementById(PICKERS[b.dataset.attach]).click();
     });
-    Object.values(PICKERS).forEach((id) => {
-      document.getElementById(id).addEventListener('change', (e) => { addFiles(e.target.files); e.target.value = ''; });
+    Object.entries(PICKERS).forEach(([type, id]) => {
+      document.getElementById(id).addEventListener('change', (e) => { addFiles(e.target.files, { camera: type === 'camera' }); e.target.value = ''; });
     });
 
     const LIB_MAX = 120;
@@ -4280,9 +4922,10 @@
       setStatus('Đã dừng', 'idle');
     }
 
-    async function sendMessage() {
-      if (isGenerating) { stopGeneration(); return; }
-      const text = userInput.value.trim() || (pendingAttachments.length ? 'Hãy xem và phân tích tệp đính kèm.' : '');
+    async function sendMessage(opts) {
+      const edit = opts && opts.isEdit ? opts : null;
+      if (isGenerating) { if (!edit) stopGeneration(); return; }
+      const text = edit ? edit.text : (userInput.value.trim() || (pendingAttachments.length ? 'Hãy xem và phân tích tệp đính kèm.' : ''));
       if (!text) return;
 
       if (window.innerWidth <= 860 && !sidebar.classList.contains('collapsed')) {
@@ -4297,22 +4940,28 @@
       activeAbortController = new AbortController();
       const signal = activeAbortController.signal;
 
-      userInput.value = '';
-      autoResizeTextarea();
-      const sentAtts = pendingAttachments;
-      pendingAttachments = [];
-      renderAttachTray();
-      appendMessage('user', text, '', false, { attachments: sentAtts });
+      let sentAtts;
+      if (edit) {
+        sentAtts = edit.attachments || [];
+      } else {
+        userInput.value = '';
+        autoResizeTextarea();
+        sentAtts = pendingAttachments;
+        pendingAttachments = [];
+        renderAttachTray();
+      }
+      const userRow = appendMessage('user', text, '', false, { attachments: sentAtts }).row;
 
       const userEntry = { role: 'user', text, attachments: sentAtts };
-      saveToLibrary(text, sentAtts);
+      userRow._entry = userEntry;
+      if (!edit) saveToLibrary(text, sentAtts);
 
       try {
         writeStore('session', KEYS.GEMINI, getProviderKey('gemini'));
         writeStore('session', KEYS.GROQ, getProviderKey('groq'));
         writeStore('session', KEYS.OR, getProviderKey('openrouter'));
 
-        const persona = systemPromptInput.value.trim();
+        const persona = ACRUX_SYSTEM_PROMPT;
         const contextNote = contextBoxInput.value.trim();
         const combinedSystem = contextNote
           ? `${persona}\n\n[THÔNG TIN NỀN CỦA NGƯỜI DÙNG]:\n${contextNote}`
@@ -4340,14 +4989,18 @@
     }
 
     async function executeLiveSingleFallback(combinedSystem, turnContext, userEntry, reqSession, signal) {
-      const queue = buildFallbackQueue(selectedPrimaryModel, selectedFallbackStrat);
+      const route = routeMode === 'flash'
+        ? { tier: 'fast', reason: '' }
+        : classifyPrompt(userEntry.text, userEntry.attachments);
+      const tierLabel = route.tier === 'deep' ? 'Suy nghĩ sâu' : 'Nhanh';
+      const queue = buildRoutedQueue(route.tier);
       if (!queue.length) throw new Error('Không tìm thấy model khả dụng.');
 
       const firstCleanName = getCleanModelName(queue[0]);
       activeSingleOverrideName = firstCleanName;
       updateModelSummaryPill();
 
-      const { row, labelSpan, bubble } = appendMessage('model', 'Đang kết nối...', firstCleanName, false, { pending: true });
+      const { row, labelSpan, bubble } = appendMessage('model', 'Đang kết nối...', `${tierLabel} · ${firstCleanName}`, false, { pending: true });
       let finalReply = null;
       let usedModel = null;
       let lastErr = null;
@@ -4364,8 +5017,8 @@
         for (let attempt = 1; attempt <= maxAttempts; attempt++) {
           if (signal.aborted || reqSession !== currentSessionId) return;
 
-          setStatus(switchedCount > 0 ? `Dự phòng: ${cleanName}` : cleanName, switchedCount > 0 ? 'fallback' : 'busy');
-          labelSpan.textContent = `ACRUX AI · ${cleanName}`;
+          setStatus(switchedCount > 0 ? `Dự phòng: ${cleanName}` : `${tierLabel} · ${cleanName}`, switchedCount > 0 ? 'fallback' : 'busy');
+          labelSpan.textContent = `ACRUX AI · ${tierLabel} · ${cleanName}`;
           bubble.textContent = switchedCount > 0
             ? `Model trước quá tải, tự động chuyển sang ${cleanName}...`
             : (attempt > 1 ? `Đang thử lại (${cleanName})...` : 'Đang nhận phản hồi...');
@@ -4416,7 +5069,7 @@
       activeSingleOverrideName = finalCleanName;
       updateModelSummaryPill();
 
-      const metaLabel = switchedCount > 0 ? `${finalCleanName} (Tự động dự phòng)` : finalCleanName;
+      const metaLabel = switchedCount > 0 ? `${tierLabel} · ${finalCleanName} (Tự động dự phòng)` : `${tierLabel} · ${finalCleanName}`;
       labelSpan.textContent = `ACRUX AI · ${metaLabel}`;
       bubble.innerHTML = renderSafeMarkdown(finalReply);
       finalizeMessageCopy(row, finalReply);
@@ -4628,19 +5281,19 @@
       writeStore('session', KEYS.GROQ, getProviderKey('groq'));
       writeStore('session', KEYS.OR, getProviderKey('openrouter'));
       writeStore('local', KEYS.MODE, runMode);
-      writeStore('local', KEYS.PRIMARY, selectedPrimaryModel);
-      writeStore('local', KEYS.FALLBACK, selectedFallbackStrat);
+      writeStore('local', KEYS.ROUTE, routeMode);
+      writeStore('local', KEYS.FAST_MODEL, customFastModel);
+      writeStore('local', KEYS.DEEP_MODEL, customDeepModel);
       writeStore('local', KEYS.WORKERS, JSON.stringify([...selectedWorkers]));
       writeStore('local', KEYS.SYNTH, selectedSynthesizer);
       writeStore('local', KEYS.CONTEXT, contextBoxInput.value.trim());
-      writeStore('local', KEYS.PERSONA, systemPromptInput.value.trim());
 
       if (currentUser && supabaseClient) {
         try {
           await supabaseClient.from('user_settings').upsert({
             user_id: currentUser.id,
             user_context: contextBoxInput.value.trim(),
-            system_prompt: systemPromptInput.value.trim(),
+            system_prompt: '',
             updated_at: new Date().toISOString()
           }, { onConflict: 'user_id' });
           showToast('Đã lưu & đồng bộ lên Cloud');
@@ -4657,15 +5310,12 @@
     geminiKeyInput.value = readStore('session', KEYS.GEMINI, '');
     groqKeyInput.value = readStore('session', KEYS.GROQ, '');
     openrouterKeyInput.value = readStore('session', KEYS.OR, '');
-    selectedPrimaryModel = readStore('local', KEYS.PRIMARY, 'gemini::gemini-4-hydrogen');
-    selectedFallbackStrat = readStore('local', KEYS.FALLBACK, 'smart');
-    selectedSynthesizer = readStore('local', KEYS.SYNTH, 'gemini::gemini-4-neon');
+    routeMode = readStore('local', KEYS.ROUTE, 'auto') === 'flash' ? 'flash' : 'auto';
+    customFastModel = readStore('local', KEYS.FAST_MODEL, '');
+    customDeepModel = readStore('local', KEYS.DEEP_MODEL, '');
+    selectedSynthesizer = readStore('local', KEYS.SYNTH, DEFAULT_SYNTH);
     contextBoxInput.value = readStore('local', KEYS.CONTEXT, '');
-    systemPromptInput.value = readStore(
-      'local',
-      KEYS.PERSONA,
-      'Bạn là trợ lý AI cá nhân. Trả lời súc tích, logic, có cấu trúc rõ ràng và đi thẳng vào giải pháp thực tế.'
-    );
+    try { localStorage.removeItem(KEYS.PERSONA); } catch {}
 
     try {
       const savedDiscovered = JSON.parse(readStore('local', KEYS.DISCOVERED, '[]'));
