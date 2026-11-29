@@ -4827,7 +4827,26 @@ Nguyên tắc:
           return !excludedKeys.has(key) && !unavailableModelKeys.has(key)
             && !sessionUnavailableModelKeys.has(key) && !activeRequestFailedModelKeys.has(key);
         });
-      return ['gemini', 'groq', 'openrouter'].flatMap((provider) => available.filter((m) => m.provider === provider));
+      const availableByKey = new Map(available.map((model) => [makeKey(model.provider, model.id), model]));
+      const geminiPriority = [
+        'gemini::gemini-3.5-flash-lite',
+        'gemini::gemini-4-neon',
+        ...DEFAULT_ROUTING.fast.filter((key) => key.startsWith('gemini::')),
+        ...DEFAULT_ROUTING.deep.filter((key) => key.startsWith('gemini::')),
+        ...available.filter((model) => model.provider === 'gemini').map((model) => makeKey(model.provider, model.id))
+      ];
+      const seen = new Set();
+      const prioritizedGemini = geminiPriority.flatMap((key) => {
+        const model = availableByKey.get(key);
+        if (!model || seen.has(key)) return [];
+        seen.add(key);
+        return [model];
+      });
+      return [
+        ...prioritizedGemini,
+        ...available.filter((model) => model.provider === 'groq'),
+        ...available.filter((model) => model.provider === 'openrouter')
+      ];
     }
 
     function sanitizeProviderErrorMessage(value) {
@@ -5810,6 +5829,7 @@ Nguyên tắc:
       const failedWorkers = workerResults.flatMap((result, index) => result.status === 'rejected'
         ? [{ model: workerObjs[index], error: result.reason }]
         : []);
+      failedWorkers.forEach(({ model }) => activeRequestFailedModelKeys.add(makeKey(model.provider, model.id)));
 
       // When every selected council member fails, try the remaining catalog once
       // each, preferring Gemini, then Groq, then OpenRouter. A successful member
@@ -5844,6 +5864,7 @@ Nguyên tắc:
             break;
           } catch (error) {
             if (error && error.name === 'AbortError') throw error;
+            activeRequestFailedModelKeys.add(key);
             chip.className = 'council-chip fail';
             chip.textContent = `✕ Dự phòng: ${cleanName} · ${error.status ? `HTTP ${error.status}` : 'Lỗi'}`;
             chip.title = formatModelFailure(fallbackModel, error);
@@ -5855,9 +5876,9 @@ Nguyên tắc:
       if (failedWorkers.length) {
         const failureDetails = document.createElement('details');
         failureDetails.className = 'council-failures';
-        failureDetails.open = succeeded.length === 0;
+        failureDetails.open = true;
         const summary = document.createElement('summary');
-        summary.textContent = `${failedWorkers.length} model gặp lỗi · xem chi tiết`;
+        summary.textContent = `${failedWorkers.length} model gặp lỗi · thông tin lỗi`;
         const list = document.createElement('ul');
         failedWorkers.forEach(({ model, error }) => {
           const item = document.createElement('li');
@@ -5883,7 +5904,12 @@ Nguyên tắc:
       }
 
       const synthParsedKey = makeKey(synthParsed.provider, synthParsed.id);
-      const synthQueue = buildFallbackQueue(synthParsedKey, 'smart');
+      const preferredSuccessfulModel = succeeded.find((result) => result.model.provider === 'gemini') || succeeded[0];
+      const preferredSuccessfulKey = makeKey(preferredSuccessfulModel.model.provider, preferredSuccessfulModel.model.id);
+      const synthPrimaryKey = activeRequestFailedModelKeys.has(synthParsedKey)
+        ? preferredSuccessfulKey
+        : synthParsedKey;
+      const synthQueue = buildFallbackQueue(synthPrimaryKey, 'smart');
       synthChip.textContent = `⚡ Tổng hợp: ${synthQueue[0] ? getCleanModelName(synthQueue[0]) : 'Auto'}`;
 
       const draftsBlock = succeeded
