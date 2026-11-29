@@ -3015,6 +3015,7 @@ Nguyên tắc:
     const unavailableModelKeys = new Set();
     const sessionUnavailableModelKeys = new Set();
     let activeRequestFailedModelKeys = new Set();
+    let activeRequestFailedProviders = new Set();
     try {
       const savedUnavailable = JSON.parse(readStore('local', KEYS.UNAVAILABLE_MODELS, '[]'));
       if (Array.isArray(savedUnavailable)) savedUnavailable.filter((key) => typeof key === 'string' && key.includes('::')).forEach((key) => unavailableModelKeys.add(key));
@@ -4758,7 +4759,8 @@ Nguyên tắc:
       let available = USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider)));
       available = available.filter((m) => {
         const key = makeKey(m.provider, m.id);
-        return !unavailableModelKeys.has(key) && !sessionUnavailableModelKeys.has(key) && !activeRequestFailedModelKeys.has(key);
+        return !unavailableModelKeys.has(key) && !sessionUnavailableModelKeys.has(key)
+          && !activeRequestFailedModelKeys.has(key) && !activeRequestFailedProviders.has(m.provider);
       });
       if (useWebSearch) available = available.filter((m) => m.provider === 'gemini');
       const custom = tier === 'deep' ? customDeepModel : customFastModel;
@@ -4801,7 +4803,8 @@ Nguyên tắc:
       const available = (USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider))))
         .filter((m) => {
           const key = makeKey(m.provider, m.id);
-          return !unavailableModelKeys.has(key) && !sessionUnavailableModelKeys.has(key) && !activeRequestFailedModelKeys.has(key);
+          return !unavailableModelKeys.has(key) && !sessionUnavailableModelKeys.has(key)
+            && !activeRequestFailedModelKeys.has(key) && !activeRequestFailedProviders.has(m.provider);
         });
       if (!available.length) return [];
 
@@ -4826,7 +4829,8 @@ Nguyên tắc:
         .filter((m) => {
           const key = makeKey(m.provider, m.id);
           return !excludedKeys.has(key) && !unavailableModelKeys.has(key)
-            && !sessionUnavailableModelKeys.has(key) && !activeRequestFailedModelKeys.has(key);
+            && !sessionUnavailableModelKeys.has(key) && !activeRequestFailedModelKeys.has(key)
+            && !activeRequestFailedProviders.has(m.provider);
         });
       const availableByKey = new Map(available.map((model) => [makeKey(model.provider, model.id), model]));
       const geminiPriority = [
@@ -4908,12 +4912,16 @@ Nguyên tắc:
 
     function classifyModelHttpError(modelObj, status, message = '') {
       const err = classifyHttpError(status, message);
+      if (modelObj) err.provider = modelObj.provider;
       if (modelObj && [400, 404].includes(status)) {
         const key = makeKey(modelObj.provider, modelObj.id);
         sessionUnavailableModelKeys.add(key);
       }
       if (modelObj && status === 429) {
         activeRequestFailedModelKeys.add(makeKey(modelObj.provider, modelObj.id));
+        if (modelObj.provider === 'gemini' && /you exceeded your current quota|check your plan and billing details/i.test(message)) {
+          activeRequestFailedProviders.add('gemini');
+        }
       }
       return err;
     }
@@ -5580,6 +5588,7 @@ Nguyên tắc:
       const text = edit ? edit.text : (userInput.value.trim() || (pendingAttachments.length ? 'Hãy xem và phân tích tệp đính kèm.' : ''));
       if (!text) return;
       activeRequestFailedModelKeys = new Set();
+      activeRequestFailedProviders = new Set();
       const useWebSearch = webSearchEnabled && runMode === 'single';
 
       if (window.innerWidth <= 860 && !sidebar.classList.contains('collapsed')) {
@@ -5664,6 +5673,7 @@ Nguyên tắc:
 
       for (const modelObj of queue) {
         if (signal.aborted || reqSession !== currentSessionId) return;
+        if (activeRequestFailedProviders.has(modelObj.provider)) continue;
 
         const cleanName = getCleanModelName(modelObj);
         activeSingleOverrideName = cleanName;
@@ -5934,6 +5944,7 @@ Nguyên tắc:
 
       for (const synthModel of synthQueue) {
         if (signal.aborted || reqSession !== currentSessionId) return;
+        if (activeRequestFailedProviders.has(synthModel.provider)) continue;
         const sName = getCleanModelName(synthModel);
         synthChip.textContent = `⚡ Đang tổng hợp: ${sName}...`;
         setStatus(`Tổng hợp: ${sName}`, 'busy');
