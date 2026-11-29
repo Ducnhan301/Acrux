@@ -3012,6 +3012,8 @@ Nguyên tắc:
 
     let catalog = [...DEFAULT_CATALOG];
     const unavailableModelKeys = new Set();
+    const sessionUnavailableModelKeys = new Set();
+    let activeRequestFailedModelKeys = new Set();
     try {
       const savedUnavailable = JSON.parse(readStore('local', KEYS.UNAVAILABLE_MODELS, '[]'));
       if (Array.isArray(savedUnavailable)) savedUnavailable.filter((key) => typeof key === 'string' && key.includes('::')).forEach((key) => unavailableModelKeys.add(key));
@@ -4753,7 +4755,10 @@ Nguyên tắc:
 
     function buildRoutedQueue(tier, useWebSearch = false, preferGemini = false) {
       let available = USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider)));
-      available = available.filter((m) => !unavailableModelKeys.has(makeKey(m.provider, m.id)));
+      available = available.filter((m) => {
+        const key = makeKey(m.provider, m.id);
+        return !unavailableModelKeys.has(key) && !sessionUnavailableModelKeys.has(key) && !activeRequestFailedModelKeys.has(key);
+      });
       if (useWebSearch) available = available.filter((m) => m.provider === 'gemini');
       const custom = tier === 'deep' ? customDeepModel : customFastModel;
       const queue = [];
@@ -4793,7 +4798,10 @@ Nguyên tắc:
 
     function buildFallbackQueue(primaryComposite, strategy) {
       const available = (USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider))))
-        .filter((m) => !unavailableModelKeys.has(makeKey(m.provider, m.id)));
+        .filter((m) => {
+          const key = makeKey(m.provider, m.id);
+          return !unavailableModelKeys.has(key) && !sessionUnavailableModelKeys.has(key) && !activeRequestFailedModelKeys.has(key);
+        });
       if (!available.length) return [];
 
       const parsed = parseKey(primaryComposite);
@@ -4837,7 +4845,13 @@ Nguyên tắc:
       const statusLabel = status ? `HTTP ${status}` : 'Lỗi kết nối';
       const category = error && error.isOverloaded ? 'Quá tải' : 'Lỗi';
       const message = sanitizeProviderErrorMessage(error && error.message) || 'Nhà cung cấp không trả chi tiết lỗi.';
-      return `${getCleanModelName(modelObj)} — ${statusLabel} · ${category}: ${message}`;
+      const hint = status === 400 ? 'Yêu cầu bị nhà cung cấp từ chối.'
+        : status === 401 ? 'Cần xác minh lại.'
+          : status === 403 ? 'Origin hoặc xác minh không hợp lệ.'
+            : status === 404 ? 'Model không khả dụng; Acrux sẽ tạm bỏ qua model này trong phiên.'
+              : status === 429 ? 'Model hết hạn mức, thử lại sau.'
+                : status >= 500 && status <= 599 ? 'Nhà cung cấp đang gặp sự cố tạm thời.' : '';
+      return `${getCleanModelName(modelObj)} — ${statusLabel} · ${category}: ${message}${hint ? `\nGợi ý: ${hint}` : ''}`;
     }
 
     function classifyHttpError(status, message = '') {
@@ -4851,15 +4865,12 @@ Nguyên tắc:
 
     function classifyModelHttpError(modelObj, status, message = '') {
       const err = classifyHttpError(status, message);
-      const modelUnavailable = status === 404 || /(?:model|endpoint).*(?:not found|not available|unsupported|deprecated|does not exist)|(?:not found|not available|unsupported|deprecated).*(?:model|endpoint)/i.test(message);
-      if (modelUnavailable && modelObj) {
+      if (modelObj && [400, 404].includes(status)) {
         const key = makeKey(modelObj.provider, modelObj.id);
-        if (!unavailableModelKeys.has(key)) {
-          unavailableModelKeys.add(key);
-          writeStore('local', KEYS.UNAVAILABLE_MODELS, JSON.stringify([...unavailableModelKeys]));
-          showToast(`${getCleanModelName(modelObj)} tạm không dùng được; Acrux sẽ bỏ qua ở lần tiếp theo`);
-          populateModelControls();
-        }
+        sessionUnavailableModelKeys.add(key);
+      }
+      if (modelObj && status === 429) {
+        activeRequestFailedModelKeys.add(makeKey(modelObj.provider, modelObj.id));
       }
       return err;
     }
@@ -5507,6 +5518,7 @@ Nguyên tắc:
       if (isGenerating) { if (!edit) stopGeneration(); return; }
       const text = edit ? edit.text : (userInput.value.trim() || (pendingAttachments.length ? 'Hãy xem và phân tích tệp đính kèm.' : ''));
       if (!text) return;
+      activeRequestFailedModelKeys = new Set();
       const useWebSearch = webSearchEnabled && runMode === 'single';
 
       if (window.innerWidth <= 860 && !sidebar.classList.contains('collapsed')) {
@@ -5683,9 +5695,14 @@ Nguyên tắc:
       const workerObjs = [...selectedWorkers]
         .map(parseKey)
         .map((p) => catalog.find((c) => c.provider === p.provider && c.id === p.id))
-        .filter((m) => m && !unavailableModelKeys.has(makeKey(m.provider, m.id)) && (USE_SHARED_PROXY || getProviderKey(m.provider)));
+        .filter((m) => {
+          if (!m) return false;
+          const key = makeKey(m.provider, m.id);
+          return !unavailableModelKeys.has(key) && !sessionUnavailableModelKeys.has(key)
+            && !activeRequestFailedModelKeys.has(key) && (USE_SHARED_PROXY || getProviderKey(m.provider));
+        });
 
-      if (workerObjs.length < 2) throw new Error('Chế độ Hợp nhất Đa AI cần ít nhất 2 model thành viên.');
+      if (!workerObjs.length) throw new Error('Không có model thành viên nào khả dụng trong phiên này.');
 
       const synthParsed = parseKey(selectedSynthesizer);
       const synthQueue = buildFallbackQueue(makeKey(synthParsed.provider, synthParsed.id), 'smart');
@@ -5775,20 +5792,6 @@ Nguyên tắc:
           const allOverloaded = failedWorkers.length > 0 && failedWorkers.every(({ error }) => error && error.isOverloaded);
           setStatus(allOverloaded ? 'Hội đồng quá tải' : 'Hội đồng thất bại', 'error');
         }
-        return;
-      }
-
-      if (succeeded.length === 1) {
-        const solo = succeeded[0];
-        outputArea.innerHTML = renderSafeMarkdown(solo.text);
-        const metaLabel = `${solo.cleanName} (1/1 khả dụng)`;
-        labelSpan.textContent = `ACRUX AI · ${metaLabel}`;
-        finalizeMessageCopy(row, solo.text);
-        const modelEntry = { role: 'model', text: solo.text, meta: metaLabel };
-        chatHistory.push(userEntry, modelEntry);
-        row._entry = modelEntry;
-        await persistCurrentConversation();
-        setStatus(`Sẵn sàng · ${solo.cleanName}`, 'idle');
         return;
       }
 
