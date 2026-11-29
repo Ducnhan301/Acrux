@@ -4820,6 +4820,16 @@ Nguyên tắc:
       return [primaryItem, ...sorted];
     }
 
+    function buildCouncilRecoveryQueue(excludedKeys = new Set()) {
+      const available = (USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider))))
+        .filter((m) => {
+          const key = makeKey(m.provider, m.id);
+          return !excludedKeys.has(key) && !unavailableModelKeys.has(key)
+            && !sessionUnavailableModelKeys.has(key) && !activeRequestFailedModelKeys.has(key);
+        });
+      return ['gemini', 'groq', 'openrouter'].flatMap((provider) => available.filter((m) => m.provider === provider));
+    }
+
     function sanitizeProviderErrorMessage(value) {
       return String(value || '')
         .replace(/\bBearer\s+[^\s,;"'}]+/gi, 'Bearer [đã ẩn]')
@@ -4832,11 +4842,19 @@ Nguyên tắc:
 
     function providerErrorMessage(data) {
       const apiError = data && data.error;
-      const message = typeof apiError === 'string'
-        ? apiError
-        : apiError && typeof apiError.message === 'string'
-          ? apiError.message
-          : data && typeof data.message === 'string' ? data.message : '';
+      const candidates = [
+        typeof apiError === 'string' ? apiError : '',
+        apiError && apiError.message,
+        apiError && apiError.detail,
+        data && data.message,
+        data && data.detail,
+        data && data.error_description,
+        apiError && apiError.code,
+        data && data.code,
+        apiError && apiError.type,
+        data && data.type
+      ];
+      const message = candidates.find((value) => typeof value === 'string' && value.trim()) || '';
       return sanitizeProviderErrorMessage(message);
     }
 
@@ -4844,7 +4862,10 @@ Nguyên tắc:
       const status = Number(error && error.status);
       const statusLabel = status ? `HTTP ${status}` : 'Lỗi kết nối';
       const category = error && error.isOverloaded ? 'Quá tải' : 'Lỗi';
-      const message = sanitizeProviderErrorMessage(error && error.message) || 'Nhà cung cấp không trả chi tiết lỗi.';
+      const rawMessage = sanitizeProviderErrorMessage(error && error.message);
+      const message = rawMessage && rawMessage !== `HTTP ${status}`
+        ? rawMessage
+        : 'Nhà cung cấp không trả chi tiết lỗi.';
       const hint = status === 400 ? 'Yêu cầu bị nhà cung cấp từ chối.'
         : status === 401 ? 'Cần xác minh lại.'
           : status === 403 ? 'Origin hoặc xác minh không hợp lệ.'
@@ -5725,7 +5746,7 @@ Nguyên tắc:
       if (!workerObjs.length) throw new Error('Không có model thành viên nào khả dụng trong phiên này.');
 
       const synthParsed = parseKey(selectedSynthesizer);
-      const synthQueue = buildFallbackQueue(makeKey(synthParsed.provider, synthParsed.id), 'smart');
+      const selectedSynthModel = catalog.find((m) => m.provider === synthParsed.provider && m.id === synthParsed.id);
 
       const { row, labelSpan, bubble } = appendMessage('model', '', 'HỘI ĐỒNG ĐA MÔ HÌNH', false, { pending: true });
       labelSpan.textContent = `ACRUX COUNCIL · ${workerObjs.length} MODELS SONG SONG`;
@@ -5744,7 +5765,7 @@ Nguyên tắc:
 
       const synthChip = document.createElement('span');
       synthChip.className = 'council-chip synth';
-      synthChip.textContent = `⚡ Tổng hợp: ${synthQueue[0] ? getCleanModelName(synthQueue[0]) : 'Auto'}`;
+      synthChip.textContent = `⚡ Tổng hợp: ${selectedSynthModel ? getCleanModelName(selectedSynthModel) : 'Auto'}`;
       board.appendChild(synthChip);
 
       const outputArea = document.createElement('div');
@@ -5789,6 +5810,48 @@ Nguyên tắc:
       const failedWorkers = workerResults.flatMap((result, index) => result.status === 'rejected'
         ? [{ model: workerObjs[index], error: result.reason }]
         : []);
+
+      // When every selected council member fails, try the remaining catalog once
+      // each, preferring Gemini, then Groq, then OpenRouter. A successful member
+      // is enough to continue to synthesis.
+      const hasProxyChallenge = failedWorkers.some(({ error }) => error && error.isProxyChallengeError);
+      if (succeeded.length === 0 && !hasProxyChallenge) {
+        const excludedKeys = new Set(workerObjs.map((model) => makeKey(model.provider, model.id)));
+        const recoveryQueue = buildCouncilRecoveryQueue(excludedKeys);
+        if (recoveryQueue.length) {
+          outputArea.textContent = 'Các model đã chọn đều lỗi; đang thử model dự phòng...';
+          setStatus('Đang thử model dự phòng cho Hội đồng...', 'busy');
+        }
+        for (const fallbackModel of recoveryQueue) {
+          if (signal.aborted || reqSession !== currentSessionId) return;
+          const key = makeKey(fallbackModel.provider, fallbackModel.id);
+          const cleanName = getCleanModelName(fallbackModel);
+          const chip = document.createElement('span');
+          chip.className = 'council-chip running';
+          chip.textContent = `⏳ Dự phòng: ${cleanName}`;
+          board.insertBefore(chip, synthChip);
+          const t0 = performance.now();
+          try {
+            const answer = await withOneServerErrorRetry(
+              fallbackModel,
+              () => callProviderCompletion(fallbackModel, combinedSystem, turnContext, signal),
+              signal
+            );
+            const sec = ((performance.now() - t0) / 1000).toFixed(1);
+            chip.className = 'council-chip done';
+            chip.textContent = `✓ Dự phòng: ${cleanName} (${sec}s)`;
+            succeeded.push({ model: fallbackModel, cleanName, text: answer, sec });
+            break;
+          } catch (error) {
+            if (error && error.name === 'AbortError') throw error;
+            chip.className = 'council-chip fail';
+            chip.textContent = `✕ Dự phòng: ${cleanName} · ${error.status ? `HTTP ${error.status}` : 'Lỗi'}`;
+            chip.title = formatModelFailure(fallbackModel, error);
+            failedWorkers.push({ model: fallbackModel, error });
+          }
+        }
+      }
+
       if (failedWorkers.length) {
         const failureDetails = document.createElement('details');
         failureDetails.className = 'council-failures';
@@ -5818,6 +5881,10 @@ Nguyên tắc:
         }
         return;
       }
+
+      const synthParsedKey = makeKey(synthParsed.provider, synthParsed.id);
+      const synthQueue = buildFallbackQueue(synthParsedKey, 'smart');
+      synthChip.textContent = `⚡ Tổng hợp: ${synthQueue[0] ? getCleanModelName(synthQueue[0]) : 'Auto'}`;
 
       const draftsBlock = succeeded
         .map((s, idx) => `=== PHƯƠNG ÁN ${idx + 1} (${s.model.provider.toUpperCase()} - ${s.cleanName}) ===\n${s.text}`)
