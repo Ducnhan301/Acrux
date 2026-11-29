@@ -1311,6 +1311,16 @@
       border-color: rgba(var(--accent-rgb), 0.65);
       color: var(--pure-white);
     }
+    .council-failures {
+      flex: 1 0 100%;
+      min-width: 0;
+      color: #FCA5A5;
+      font-size: 11.5px;
+      overflow-wrap: anywhere;
+    }
+    .council-failures summary { cursor: pointer; }
+    .council-failures ul { margin: 6px 0 0; padding-left: 18px; }
+    .council-failures li { margin: 4px 0; }
 
     .drafts-details {
       margin-top: 14px;
@@ -2873,19 +2883,22 @@ Nguyên tắc:
       { provider: 'openrouter', id: 'google/gemma-4-26b-a4b-it:free', cleanName: 'Gemma 4 26B', tier: 'balanced', tierTag: 'Free' }
     ];
 
-    // Bộ model mặc định cho từng loại câu hỏi (xếp theo thứ tự ưu tiên, xen kẽ các hãng để dự phòng tốt hơn)
+    // Ưu tiên Gemini; nhà cung cấp khác được giữ làm phương án dự phòng.
     const DEFAULT_ROUTING = {
       fast: [
+        'gemini::gemini-3.5-flash-lite',
+        'gemini::gemini-4-neon',
         'gemini::gemini-3.8-flash',
         'groq::qwen/qwen3.8-27b',
-        'groq::openai/gpt-oss-20b',
-        'gemini::gemini-3.5-flash-lite'
+        'groq::openai/gpt-oss-20b'
       ],
       deep: [
         'gemini::gemini-4-neon',
+        'gemini::gemini-3.5-flash-lite',
+        'gemini::gemini-4-carbon',
+        'gemini::gemini-4-hydrogen',
         'groq::openai/gpt-oss-120b',
-        'openrouter::nvidia/nemotron-3-ultra-550b-a55b:free',
-        'gemini::gemini-4-carbon'
+        'openrouter::nvidia/nemotron-3-ultra-550b-a55b:free'
       ]
     };
     const RETIRED_MODEL_KEYS = new Set([
@@ -3657,12 +3670,11 @@ Nguyên tắc:
 
     function updateRouteHints() {
       const fastName = getCleanModelName(effectiveModelKey('fast'));
-      const deepName = getCleanModelName(effectiveModelKey('deep'));
       routeHint.textContent = webSearchEnabled
         ? 'Tra cứu web đang bật: Acrux chỉ dùng model Gemini và có thể phát sinh phí tìm kiếm theo tài khoản API.'
         : routeMode === 'flash'
-        ? `Luôn dùng ${fastName}. Quá tải thì tự chuyển sang model nhanh khác (kể cả hãng khác).`
-        : `Câu khó dùng ${deepName}, câu dễ dùng ${fastName}. Quá tải thì tự chuyển sang model khác. Muốn đổi model, vào Settings → Mô hình.`;
+        ? `Luôn dùng ${fastName}. Nếu model lỗi, Acrux sẽ chuyển sang model nhanh khác.`
+        : `Tự động ưu tiên Gemini 3.5 Flash-Lite rồi Gemini 4 Neon cho câu nhanh; câu khó bắt đầu bằng Gemini 4 Neon. Groq/OpenRouter nằm cuối danh sách dự phòng. Muốn xem lựa chọn, vào Settings → Mô hình.`;
       const workerNames = [...selectedWorkers].map((k) => getCleanModelName(k)).join(', ');
       councilHint.textContent = `Nhiều model cùng trả lời rồi ${getCleanModelName(selectedSynthesizer)} tổng hợp thành một câu trả lời cuối. Thành viên: ${workerNames}. Muốn đổi, vào Settings → Mô hình.`;
     }
@@ -4739,7 +4751,7 @@ Nguyên tắc:
       return selected;
     }
 
-    function buildRoutedQueue(tier, useWebSearch = false) {
+    function buildRoutedQueue(tier, useWebSearch = false, preferGemini = false) {
       let available = USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider)));
       available = available.filter((m) => !unavailableModelKeys.has(makeKey(m.provider, m.id)));
       if (useWebSearch) available = available.filter((m) => m.provider === 'gemini');
@@ -4753,12 +4765,29 @@ Nguyên tắc:
         seen.add(k);
         queue.push(m);
       };
-      [custom, ...DEFAULT_ROUTING[tier]].filter(Boolean).forEach((k) => {
+      const pushKey = (k) => {
+        if (!k) return;
         const p = parseKey(k);
         push(available.find((m) => m.provider === p.provider && m.id === p.id));
-      });
-      available.filter((m) => (tier === 'deep' ? m.tier === 'pro' : m.tier === 'speed')).forEach(push);
-      available.forEach(push);
+      };
+
+      if (preferGemini) {
+        const preferredGemini = tier === 'deep'
+          ? ['gemini::gemini-4-neon', 'gemini::gemini-3.5-flash-lite']
+          : ['gemini::gemini-3.5-flash-lite', 'gemini::gemini-4-neon'];
+        [...preferredGemini, ...DEFAULT_ROUTING[tier].filter((key) => key.startsWith('gemini::'))]
+          .forEach(pushKey);
+        if (custom && custom.startsWith('gemini::')) pushKey(custom);
+        available.filter((m) => m.provider === 'gemini').forEach(push);
+        for (const provider of ['groq', 'openrouter']) {
+          if (custom && parseKey(custom).provider === provider) pushKey(custom);
+          available.filter((m) => m.provider === provider).forEach(push);
+        }
+      } else {
+        [custom, ...DEFAULT_ROUTING[tier]].filter(Boolean).forEach(pushKey);
+        available.filter((m) => (tier === 'deep' ? m.tier === 'pro' : m.tier === 'speed')).forEach(push);
+        available.forEach(push);
+      }
       return queue;
     }
 
@@ -4783,11 +4812,40 @@ Nguyên tắc:
       return [primaryItem, ...sorted];
     }
 
+    function sanitizeProviderErrorMessage(value) {
+      return String(value || '')
+        .replace(/\bBearer\s+[^\s,;"'}]+/gi, 'Bearer [đã ẩn]')
+        .replace(/\b(?:sk-(?:or-v1-|proj-)?|gsk_|AIza)[A-Za-z0-9_-]{12,}\b/g, '[đã ẩn khóa]')
+        .replace(/\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\b/g, '[đã ẩn token]')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 200);
+    }
+
+    function providerErrorMessage(data) {
+      const apiError = data && data.error;
+      const message = typeof apiError === 'string'
+        ? apiError
+        : apiError && typeof apiError.message === 'string'
+          ? apiError.message
+          : data && typeof data.message === 'string' ? data.message : '';
+      return sanitizeProviderErrorMessage(message);
+    }
+
+    function formatModelFailure(modelObj, error) {
+      const status = Number(error && error.status);
+      const statusLabel = status ? `HTTP ${status}` : 'Lỗi kết nối';
+      const category = error && error.isOverloaded ? 'Quá tải' : 'Lỗi';
+      const message = sanitizeProviderErrorMessage(error && error.message) || 'Nhà cung cấp không trả chi tiết lỗi.';
+      return `${getCleanModelName(modelObj)} — ${statusLabel} · ${category}: ${message}`;
+    }
+
     function classifyHttpError(status, message = '') {
       const err = new Error(message || `HTTP ${status}`);
       err.status = status;
       err.isAuthError = status === 401 || status === 403 || /api[_ ]?key|invalid.*token|unauthorized/i.test(message);
-      err.retryable = status === 429 || status >= 500;
+      err.isOverloaded = status === 429 || (status >= 500 && status <= 599);
+      err.retryable = err.isOverloaded;
       return err;
     }
 
@@ -4815,7 +4873,7 @@ Nguyên tắc:
           const contents = turnMessages.map((m) => ({ role: m.role, parts: geminiParts(m) }));
           const res = await callAcruxBackend('gemini', 'chat', modelObj.id, { systemInstruction: { parts: [{ text: systemText }] }, contents }, key, linked.signal);
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw classifyModelHttpError(modelObj, res.status, data.error && data.error.message);
+          if (!res.ok) throw classifyModelHttpError(modelObj, res.status, providerErrorMessage(data));
           const text = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
             ? data.candidates[0].content.parts.map((p) => p.text || '').join('')
             : '';
@@ -4829,7 +4887,7 @@ Nguyên tắc:
         ];
         const res = await callAcruxBackend(modelObj.provider, 'chat', modelObj.id, { model: modelObj.id, messages, stream: false }, key, linked.signal);
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw classifyModelHttpError(modelObj, res.status, data.error && data.error.message);
+        if (!res.ok) throw classifyModelHttpError(modelObj, res.status, providerErrorMessage(data));
         const text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
         if (!text.trim()) throw new Error(`Phản hồi rỗng từ ${modelObj.provider}`);
         return text;
@@ -4861,7 +4919,7 @@ Nguyên tắc:
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
-          throw classifyModelHttpError(modelObj, res.status, errData.error && errData.error.message);
+          throw classifyModelHttpError(modelObj, res.status, providerErrorMessage(errData));
         }
         if (!res.body) throw new Error('Không nhận được luồng SSE');
 
@@ -5516,7 +5574,7 @@ Nguyên tắc:
         ? { tier: 'fast', reason: '' }
         : classifyPrompt(userEntry.text, userEntry.attachments);
       const tierLabel = route.tier === 'deep' ? 'Suy nghĩ sâu' : 'Nhanh';
-      const queue = buildRoutedQueue(route.tier, useWebSearch);
+      const queue = buildRoutedQueue(route.tier, useWebSearch, routeMode === 'auto');
       if (!queue.length) throw new Error('Không tìm thấy model khả dụng.');
 
       const firstCleanName = getCleanModelName(queue[0]);
@@ -5528,6 +5586,7 @@ Nguyên tắc:
       let usedModel = null;
       let finalSources = [];
       let lastErr = null;
+      const failures = [];
       let switchedCount = 0;
 
       for (const modelObj of queue) {
@@ -5544,7 +5603,7 @@ Nguyên tắc:
           setStatus(switchedCount > 0 ? `Dự phòng: ${cleanName}` : `${tierLabel} · ${cleanName}`, switchedCount > 0 ? 'fallback' : 'busy');
           labelSpan.textContent = `ACRUX AI · ${tierLabel} · ${cleanName}`;
           bubble.textContent = switchedCount > 0
-            ? `Model trước quá tải, tự động chuyển sang ${cleanName}...`
+            ? `${lastErr && lastErr.isOverloaded ? 'Model trước quá tải' : 'Model trước gặp lỗi'}, đang chuyển sang ${cleanName}...`
             : (attempt > 1 ? `Đang thử lại (${cleanName})...` : 'Đang nhận phản hồi...');
 
           try {
@@ -5577,8 +5636,9 @@ Nguyên tắc:
               return;
             }
             lastErr = err;
+            failures.push({ model: modelObj, error: err });
             if (err.isAuthError) break;
-            if (err.retryable && attempt < maxAttempts) {
+            if (err.status !== 429 && err.retryable && attempt < maxAttempts) {
               await sleep(900, signal);
               continue;
             }
@@ -5595,8 +5655,9 @@ Nguyên tắc:
         activeSingleOverrideName = null;
         updateModelSummaryPill();
         row.classList.add('error');
-        bubble.textContent = `Tất cả model dự phòng đều bận hoặc thiếu khóa hợp lệ. Chi tiết cuối: ${lastErr ? lastErr.message : 'Unknown'}`;
-        setStatus('Quá tải toàn cục', 'error');
+        const details = failures.map(({ model, error }) => formatModelFailure(model, error)).join('\n');
+        bubble.textContent = `Không có model dự phòng nào trả lời được.\n${details || 'Không nhận được chi tiết lỗi từ nhà cung cấp.'}`;
+        setStatus(lastErr && lastErr.isOverloaded ? 'Model quá tải' : 'Lỗi model', 'error');
         return;
       }
 
@@ -5671,7 +5732,11 @@ Nguyên tắc:
             return { model: w, cleanName: wName, text: ans, sec };
           } catch (err) {
             const chip = chips.get(k);
-            if (chip) { chip.className = 'council-chip fail'; chip.textContent = `✕ ${wName} (Bỏ qua)`; }
+            if (chip) {
+              chip.className = 'council-chip fail';
+              chip.textContent = `✕ ${wName} · ${err.status ? `HTTP ${err.status}` : 'Lỗi'}`;
+              chip.title = formatModelFailure(w, err);
+            }
             throw err;
           }
         })
@@ -5680,6 +5745,24 @@ Nguyên tắc:
       if (signal.aborted || reqSession !== currentSessionId) return;
 
       const succeeded = workerResults.filter((r) => r.status === 'fulfilled').map((r) => r.value);
+      const failedWorkers = workerResults.flatMap((result, index) => result.status === 'rejected'
+        ? [{ model: workerObjs[index], error: result.reason }]
+        : []);
+      if (failedWorkers.length) {
+        const failureDetails = document.createElement('details');
+        failureDetails.className = 'council-failures';
+        failureDetails.open = succeeded.length === 0;
+        const summary = document.createElement('summary');
+        summary.textContent = `${failedWorkers.length} model gặp lỗi · xem chi tiết`;
+        const list = document.createElement('ul');
+        failedWorkers.forEach(({ model, error }) => {
+          const item = document.createElement('li');
+          item.textContent = formatModelFailure(model, error);
+          list.appendChild(item);
+        });
+        failureDetails.append(summary, list);
+        board.appendChild(failureDetails);
+      }
       if (succeeded.length === 0) {
         row.classList.add('error');
         const proxyError = workerResults.find((r) => r.status === 'rejected' && r.reason && r.reason.isProxyChallengeError)?.reason;
@@ -5688,8 +5771,9 @@ Nguyên tắc:
           outputArea.textContent = `Không thể tải hoặc xác minh Turnstile: ${proxyError.message || 'Lỗi không xác định'}. Kiểm tra kết nối tới Cloudflare rồi thử gửi lại.`;
           setStatus('Lỗi xác minh Cloudflare', 'error');
         } else {
-          outputArea.textContent = 'Tất cả model thành viên đều quá tải.';
-          setStatus('Hội đồng thất bại', 'error');
+          outputArea.textContent = 'Không có model nào trong Hội đồng trả lời được. Chi tiết lỗi từ từng model ở phía trên.';
+          const allOverloaded = failedWorkers.length > 0 && failedWorkers.every(({ error }) => error && error.isOverloaded);
+          setStatus(allOverloaded ? 'Hội đồng quá tải' : 'Hội đồng thất bại', 'error');
         }
         return;
       }
