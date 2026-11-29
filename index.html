@@ -4850,7 +4850,7 @@ Nguyên tắc:
           : status === 403 ? 'Origin hoặc xác minh không hợp lệ.'
             : status === 404 ? 'Model không khả dụng; Acrux sẽ tạm bỏ qua model này trong phiên.'
               : status === 429 ? 'Model hết hạn mức, thử lại sau.'
-                : status >= 500 && status <= 599 ? 'Nhà cung cấp đang gặp sự cố tạm thời.' : '';
+                : status >= 500 && status <= 599 ? 'Nhà cung cấp đang quá tải hoặc gặp lỗi tạm thời.' : '';
       return `${getCleanModelName(modelObj)} — ${statusLabel} · ${category}: ${message}${hint ? `\nGợi ý: ${hint}` : ''}`;
     }
 
@@ -4859,7 +4859,7 @@ Nguyên tắc:
       err.status = status;
       err.isAuthError = status === 401 || status === 403 || /api[_ ]?key|invalid.*token|unauthorized/i.test(message);
       err.isOverloaded = status === 429 || (status >= 500 && status <= 599);
-      err.retryable = err.isOverloaded;
+      err.retryable = [500, 502, 503, 504].includes(status);
       return err;
     }
 
@@ -4873,6 +4873,24 @@ Nguyên tắc:
         activeRequestFailedModelKeys.add(makeKey(modelObj.provider, modelObj.id));
       }
       return err;
+    }
+
+    async function withOneServerErrorRetry(modelObj, operation, signal) {
+      try {
+        return await operation();
+      } catch (error) {
+        if (![500, 502, 503, 504].includes(Number(error && error.status))) throw error;
+        const delay = 1000 + Math.floor(Math.random() * 1001);
+        await sleep(delay, signal);
+        try {
+          return await operation();
+        } catch (retryError) {
+          if ([500, 502, 503, 504].includes(Number(retryError && retryError.status))) {
+            activeRequestFailedModelKeys.add(makeKey(modelObj.provider, modelObj.id));
+          }
+          throw retryError;
+        }
+      }
     }
 
     async function callProviderCompletion(modelObj, systemText, turnMessages, parentSignal) {
@@ -5651,9 +5669,11 @@ Nguyên tắc:
             failures.push({ model: modelObj, error: err });
             if (err.isAuthError) break;
             if (err.status !== 429 && err.retryable && attempt < maxAttempts) {
-              await sleep(900, signal);
+              const delay = 1000 + Math.floor(Math.random() * 1001);
+              await sleep(delay, signal);
               continue;
             }
+            if (err.retryable) activeRequestFailedModelKeys.add(makeKey(modelObj.provider, modelObj.id));
             break;
           }
         }
@@ -5742,7 +5762,11 @@ Nguyên tắc:
           const k = makeKey(w.provider, w.id);
           const wName = getCleanModelName(w);
           try {
-            const ans = await callProviderCompletion(w, combinedSystem, turnContext, signal);
+            const ans = await withOneServerErrorRetry(
+              w,
+              () => callProviderCompletion(w, combinedSystem, turnContext, signal),
+              signal
+            );
             const sec = ((performance.now() - t0) / 1000).toFixed(1);
             const chip = chips.get(k);
             if (chip) { chip.className = 'council-chip done'; chip.textContent = `✓ ${wName} (${sec}s)`; }
@@ -5819,16 +5843,20 @@ Nguyên tắc:
         setStatus(`Tổng hợp: ${sName}`, 'busy');
 
         try {
-          const streamResult = await callProviderStream(
+          const streamResult = await withOneServerErrorRetry(
             synthModel,
-            combinedSystem,
-            [{ role: 'user', text: synthesisPrompt }],
-            (partial) => {
-              if (reqSession === currentSessionId) {
-                outputArea.innerHTML = renderSafeMarkdown(partial);
-                viewportDiv.scrollTop = viewportDiv.scrollHeight;
-              }
-            },
+            () => callProviderStream(
+              synthModel,
+              combinedSystem,
+              [{ role: 'user', text: synthesisPrompt }],
+              (partial) => {
+                if (reqSession === currentSessionId) {
+                  outputArea.innerHTML = renderSafeMarkdown(partial);
+                  viewportDiv.scrollTop = viewportDiv.scrollHeight;
+                }
+              },
+              signal
+            ),
             signal
           );
           synthesizedText = streamResult.text;
