@@ -4,6 +4,7 @@
   <script>try{var __t=localStorage.getItem('acrux_theme_v1');if(__t)document.documentElement.setAttribute('data-accent',__t);}catch(e){}</script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%233b82f6'/%3E%3Cstop offset='1' stop-color='%2322d3a6'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230b1220'/%3E%3Cpath d='M17 48 31 15h2l14 33M23 36h18' fill='none' stroke='url(%23g)' stroke-width='7' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E" />
   <title>Acrux Studio — Multi-Model &amp; Ensemble AI</title>
 
   <!-- Typography: Plus Jakarta Sans & JetBrains Mono -->
@@ -21,6 +22,8 @@
   <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
 
   <style>
+
+
     /* ==========================================================================
        1. DESIGN TOKENS — MONOCHROME BLACK & WHITE + BLUE LIQUID GLASS
        ========================================================================== */
@@ -2128,6 +2131,55 @@
       .status-pill { flex: 1 1 0; max-width: none; }
       .topbar-right .btn { width: 44px; min-width: 44px; padding: 0; }
     }
+
+    .web-search-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border: 1px solid rgba(255,255,255,.16);
+      border-radius: 10px;
+      background: rgba(255,255,255,.05);
+      color: var(--text-primary);
+      text-align: left;
+      cursor: pointer;
+    }
+    .web-search-toggle[aria-pressed="true"] {
+      border-color: rgba(var(--accent-rgb),.6);
+      background: rgba(var(--accent-rgb),.14);
+    }
+    .web-search-label { font-size: 12px; font-weight: 700; }
+    .web-search-cost { color: var(--text-muted); font-size: 10px; }
+    .grounding-sources {
+      margin-top: 14px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,.12);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+    }
+    .grounding-sources-title { width: 100%; color: var(--text-secondary); font-weight: 700; }
+    .grounding-source-link {
+      color: var(--accent-text);
+      text-decoration: underline;
+      overflow-wrap: anywhere;
+    }
+    .grounding-no-sources { margin-top: 12px; color: var(--text-muted); font-size: 10px; }
+    .worker-check-item.unavailable { opacity: .55; }
+    .turnstile-overlay { position: fixed; inset: 0; z-index: 10000; display: grid; place-items: center; padding: 20px; background: rgba(3, 8, 18, .72); backdrop-filter: blur(8px); }
+    .turnstile-overlay[hidden] { display: none; }
+    .turnstile-card { width: min(100%, 420px); padding: 22px; border: 1px solid var(--glass-border); border-radius: 18px; background: rgba(16, 18, 24, .98); color: var(--text-primary); box-shadow: 0 24px 80px rgba(0,0,0,.35); }
+    .turnstile-card h2 { margin: 0 0 8px; font-size: 1.05rem; }
+    .turnstile-card p { margin: 0 0 16px; color: var(--text-secondary); font-size: .9rem; line-height: 1.5; }
+    .turnstile-widget { display: grid; place-items: center; min-height: 66px; }
+    .turnstile-card .btn { margin-top: 14px; width: 100%; }
+    .model-unavailable-label { color: var(--danger); font-size: 10px; }
+    .session-branch-label { color: var(--accent-text); }
       .theme-swatches { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; }
     .theme-swatch {
       display: flex;
@@ -2148,9 +2200,29 @@
     .theme-swatch.active { border-color: var(--pure-white); background: rgba(255, 255, 255, 0.15); font-weight: 700; }
     .theme-swatch-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 9px currentColor; }
     .theme-swatch-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-</style>
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+  
+
+  </style>
 </head>
 <body>
+
+  <div class="turnstile-overlay" id="proxyChallengeOverlay" hidden>
+    <section class="turnstile-card" role="dialog" aria-modal="true" aria-labelledby="proxyChallengeTitle">
+      <h2 id="proxyChallengeTitle">Xác minh để tiếp tục</h2>
+      <p>Acrux dùng bước kiểm tra của Cloudflare để hạn chế việc lạm dụng dịch vụ dùng chung.</p>
+      <div class="turnstile-widget" id="proxyChallengeWidget"></div>
+      <button type="button" class="btn btn-ghost btn-sm" id="proxyChallengeCancel">Hủy yêu cầu</button>
+    </section>
+  </div>
 
   <canvas id="redAmbientCanvas" aria-hidden="true"></canvas>
 
@@ -2312,6 +2384,11 @@
                 <button type="button" class="btn btn-white btn-sm" id="saveConfig">Lưu &amp; Đồng bộ</button>
                 <button type="button" class="btn btn-ghost btn-sm" id="exportChatBtn">Xuất .md</button>
               </div>
+              <div class="cfg-actions-grid">
+                <button type="button" class="btn btn-ghost btn-sm" id="backupChatsBtn" title="Bản sao lưu giữ nội dung chat và liên kết nguồn; dữ liệu tệp gốc không được nhúng">Sao lưu chat</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="restoreChatsBtn">Khôi phục JSON</button>
+              </div>
+              <input type="file" id="restoreChatsInput" accept="application/json,.json" hidden />
             </section>
           </div>
         </div>
@@ -2417,6 +2494,10 @@
                 </button>
               </div>
               <p class="route-hint" id="routeHint"></p>
+              <button type="button" class="web-search-toggle" id="webSearchToggle" aria-pressed="false">
+                <span class="web-search-label">Tra cứu web bằng Gemini</span>
+                <span class="web-search-cost">Có thể phát sinh phí API</span>
+              </button>
             </div>
 
             <div id="ensembleConfigPane" class="drawer-pane hidden">
@@ -2490,7 +2571,7 @@
        ========================================================================== */
     const SUPABASE_URL = 'https://oavqraiqrgjlzhrhxnsi.supabase.co';
     const SUPABASE_ANON_KEY = 'sb_publishable_iikNOEEGy3vOPXqlXEkwsA_iM4uEGA-';
-    const ACRUX_PROXY_URL = 'https://acrux-proxy.nhanbui369092.workers.dev';
+    const ACRUX_PROXY_URL = 'https://acrux-proxy-secure.nhanbui369092.workers.dev';
     const USE_SHARED_PROXY = true;
 
     const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
@@ -2755,7 +2836,9 @@
       ROUTE: 'acrux_route_mode_v1',
       FAST_MODEL: 'acrux_fast_model_v1',
       DEEP_MODEL: 'acrux_deep_model_v1',
-      THEME: 'acrux_theme_v1'
+      THEME: 'acrux_theme_v1',
+      WEB_SEARCH: 'acrux_web_search_v1',
+      UNAVAILABLE_MODELS: 'acrux_unavailable_models_v1'
     };
 
     // System prompt cố định của Acrux: người dùng không thấy và không chỉnh sửa được
@@ -2784,9 +2867,8 @@ Nguyên tắc:
       { provider: 'gemini', id: 'gemini-3.8-flash', cleanName: 'Gemini 3.8 Flash', tier: 'speed', tierTag: 'Siêu tốc' },
       { provider: 'gemini', id: 'gemini-3.5-flash-lite', cleanName: 'Gemini 3.5 Flash-Lite', tier: 'speed', tierTag: 'Siêu tốc' },
       { provider: 'groq', id: 'openai/gpt-oss-120b', cleanName: 'GPT-OSS 120B', tier: 'pro', tierTag: 'Tư duy sâu' },
+      { provider: 'groq', id: 'openai/gpt-oss-20b', cleanName: 'GPT-OSS 20B', tier: 'speed', tierTag: 'Siêu tốc' },
       { provider: 'groq', id: 'qwen/qwen3.8-27b', cleanName: 'Qwen 3.8 27B', tier: 'speed', tierTag: 'Siêu tốc' },
-      { provider: 'groq', id: 'llama-3.3-70b-versatile', cleanName: 'Llama 3.3 70B', tier: 'balanced', tierTag: 'Siêu tốc' },
-      { provider: 'groq', id: 'llama-3.1-8b-instant', cleanName: 'Llama 3.1 8B Instant', tier: 'speed', tierTag: 'Siêu tốc' },
       { provider: 'openrouter', id: 'nvidia/nemotron-3-ultra-550b-a55b:free', cleanName: 'Nemotron 3 Ultra', tier: 'pro', tierTag: 'Free' },
       { provider: 'openrouter', id: 'google/gemma-4-26b-a4b-it:free', cleanName: 'Gemma 4 26B', tier: 'balanced', tierTag: 'Free' }
     ];
@@ -2796,7 +2878,7 @@ Nguyên tắc:
       fast: [
         'gemini::gemini-3.8-flash',
         'groq::qwen/qwen3.8-27b',
-        'groq::llama-3.1-8b-instant',
+        'groq::openai/gpt-oss-20b',
         'gemini::gemini-3.5-flash-lite'
       ],
       deep: [
@@ -2806,6 +2888,10 @@ Nguyên tắc:
         'gemini::gemini-4-carbon'
       ]
     };
+    const RETIRED_MODEL_KEYS = new Set([
+      'groq::llama-3.1-8b-instant',
+      'groq::llama-3.3-70b-versatile'
+    ]);
     const DEFAULT_WORKERS = [
       'gemini::gemini-4-hydrogen',
       'groq::qwen/qwen3.8-27b',
@@ -2898,6 +2984,13 @@ Nguyên tắc:
     const resetModelsBtn = document.getElementById('resetModelsBtn');
     const workerCountHint = document.getElementById('workerCountHint');
     const workerList = document.getElementById('workerList');
+    const webSearchToggle = document.getElementById('webSearchToggle');
+    const backupChatsBtn = document.getElementById('backupChatsBtn');
+    const restoreChatsBtn = document.getElementById('restoreChatsBtn');
+    const restoreChatsInput = document.getElementById('restoreChatsInput');
+    const proxyChallengeOverlay = document.getElementById('proxyChallengeOverlay');
+    const proxyChallengeWidget = document.getElementById('proxyChallengeWidget');
+    const proxyChallengeCancel = document.getElementById('proxyChallengeCancel');
 
     const composerBox = document.getElementById('composerBox');
     const userInput = document.getElementById('userInput');
@@ -2905,8 +2998,17 @@ Nguyên tắc:
     const toast = document.getElementById('toast');
 
     let catalog = [...DEFAULT_CATALOG];
+    const unavailableModelKeys = new Set();
+    try {
+      const savedUnavailable = JSON.parse(readStore('local', KEYS.UNAVAILABLE_MODELS, '[]'));
+      if (Array.isArray(savedUnavailable)) savedUnavailable.filter((key) => typeof key === 'string' && key.includes('::')).forEach((key) => unavailableModelKeys.add(key));
+    } catch {}
     let runMode = 'single';
     let routeMode = 'auto'; // 'auto' | 'flash'
+    let webSearchEnabled = false;
+    let proxyConfigPromise = null;
+    let proxyProof = null;
+    let proxyProofPromise = null;
     let customFastModel = '';
     let customDeepModel = '';
     let selectedSynthesizer = DEFAULT_SYNTH;
@@ -2920,6 +3022,7 @@ Nguyên tắc:
     // Multi-session & Cloud Auth State
     let currentUser = null;
     let savedSessions = [];
+    let cloudSessionIds = new Set();
     let activeArchiveId = null;
     let chatHistory = [];
 
@@ -3154,7 +3257,8 @@ Nguyên tắc:
 
     function renderSessionList() {
       sessionListEl.replaceChildren();
-      storageSyncBadge.textContent = currentUser ? 'Cloud' : 'Trên máy';
+      const hasLocalOnlySessions = currentUser && savedSessions.some((sess) => !cloudSessionIds.has(sess.id));
+      storageSyncBadge.textContent = currentUser ? (hasLocalOnlySessions ? 'Cloud + máy' : 'Cloud') : 'Trên máy';
       storageSyncBadge.classList.toggle('cloud', Boolean(currentUser));
 
       if (!savedSessions.length) {
@@ -3251,6 +3355,10 @@ Nguyên tắc:
               updated_at: sessionRecord.updated_at
             }, { onConflict: 'id' });
           if (error) console.warn('Supabase sync session error:', error.message);
+          else {
+            cloudSessionIds.add(sessionRecord.id);
+            renderSessionList();
+          }
         } catch (err) {
           console.warn('Supabase sync session exception:', err);
         }
@@ -3332,6 +3440,8 @@ Nguyên tắc:
        9. GOOGLE OAUTH & CLOUD SETTINGS SYNCHRONIZATION
        ========================================================================== */
     function updateAccountUI(user) {
+      const nextUserId = user && user.id ? user.id : null;
+      if ((currentUser && currentUser.id) !== nextUserId) cloudSessionIds = new Set();
       currentUser = user || null;
       if (currentUser) {
         loggedOutBox.classList.add('hidden');
@@ -3345,8 +3455,22 @@ Nguyên tắc:
         userDisplayName.textContent = name;
         userEmailText.textContent = email;
 
-        if (avatarUrl) {
-          userAvatarBox.innerHTML = `<img src="${escapeHtml(avatarUrl)}" alt="${escapeHtml(name)}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" />`;
+        userAvatarBox.replaceChildren();
+        let safeAvatarUrl = '';
+        try {
+          const parsedAvatarUrl = new URL(avatarUrl, window.location.href);
+          if (parsedAvatarUrl.protocol === 'https:') safeAvatarUrl = parsedAvatarUrl.href;
+        } catch {}
+        if (safeAvatarUrl) {
+          const img = document.createElement('img');
+          img.src = safeAvatarUrl;
+          img.alt = name;
+          img.referrerPolicy = 'no-referrer';
+          img.style.width = '100%';
+          img.style.height = '100%';
+          img.style.borderRadius = '50%';
+          img.style.objectFit = 'cover';
+          userAvatarBox.appendChild(img);
         } else {
           userAvatarBox.textContent = name.charAt(0).toUpperCase();
         }
@@ -3368,6 +3492,7 @@ Nguyên tắc:
           .select('user_context')
           .eq('user_id', user.id)
           .maybeSingle();
+        if (!currentUser || currentUser.id !== user.id) return;
 
         if (settingsRow) {
           if (typeof settingsRow.user_context === 'string') {
@@ -3390,14 +3515,31 @@ Nguyên tắc:
           .eq('user_id', user.id)
           .order('updated_at', { ascending: false })
           .limit(50);
+        if (!currentUser || currentUser.id !== user.id) return;
 
         if (!chatErr && Array.isArray(cloudChats)) {
-          savedSessions = cloudChats.map((row) => ({
+          const cloudSessions = cloudChats.map((row) => ({
             id: row.id,
             title: row.title || 'Cuộc trò chuyện',
             messages: Array.isArray(row.messages) ? row.messages : [],
             updated_at: row.updated_at
           }));
+          cloudSessionIds = new Set(cloudSessions.map((sess) => sess.id));
+
+          // Keep device-only conversations when a cloud account is connected.
+          const merged = new Map(cloudSessions.map((sess) => [sess.id, sess]));
+          for (const localSession of savedSessions) {
+            const cloudSession = merged.get(localSession.id);
+            const localUpdated = Date.parse(localSession.updated_at || '') || 0;
+            const cloudUpdated = cloudSession ? (Date.parse(cloudSession.updated_at || '') || 0) : 0;
+            if (!cloudSession || localUpdated > cloudUpdated) {
+              merged.set(localSession.id, localSession);
+              cloudSessionIds.delete(localSession.id);
+            }
+          }
+          savedSessions = [...merged.values()]
+            .sort((a, b) => (Date.parse(b.updated_at || '') || 0) - (Date.parse(a.updated_at || '') || 0))
+            .slice(0, 50);
           saveSessionsToLocal();
 
           if (activeArchiveId && savedSessions.some((s) => s.id === activeArchiveId)) {
@@ -3466,7 +3608,10 @@ Nguyên tắc:
     function mergeIntoCatalog(items) {
       const existing = new Set(catalog.map((c) => makeKey(c.provider, c.id)));
       for (const item of items) {
+        if (!item || !item.provider || !item.id) continue;
         const k = makeKey(item.provider, item.id);
+        if (RETIRED_MODEL_KEYS.has(k)) continue;
+        unavailableModelKeys.delete(k);
         if (!existing.has(k)) {
           catalog.push(item);
           existing.add(k);
@@ -3513,7 +3658,9 @@ Nguyên tắc:
     function updateRouteHints() {
       const fastName = getCleanModelName(effectiveModelKey('fast'));
       const deepName = getCleanModelName(effectiveModelKey('deep'));
-      routeHint.textContent = routeMode === 'flash'
+      routeHint.textContent = webSearchEnabled
+        ? 'Tra cứu web đang bật: Acrux chỉ dùng model Gemini và có thể phát sinh phí tìm kiếm theo tài khoản API.'
+        : routeMode === 'flash'
         ? `Luôn dùng ${fastName}. Quá tải thì tự chuyển sang model nhanh khác (kể cả hãng khác).`
         : `Câu khó dùng ${deepName}, câu dễ dùng ${fastName}. Quá tải thì tự chuyển sang model khác. Muốn đổi model, vào Settings → Mô hình.`;
       const workerNames = [...selectedWorkers].map((k) => getCleanModelName(k)).join(', ');
@@ -3541,6 +3688,15 @@ Nguyên tắc:
       });
     });
 
+    function setWebSearchEnabled(enabled) {
+      webSearchEnabled = Boolean(enabled);
+      webSearchToggle.setAttribute('aria-pressed', String(webSearchEnabled));
+      writeStore('local', KEYS.WEB_SEARCH, String(webSearchEnabled));
+      updateRouteHints();
+    }
+
+    webSearchToggle.addEventListener('click', () => setWebSearchEnabled(!webSearchEnabled));
+
     const MODEL_GROUPS = [
       { provider: 'gemini', label: 'GOOGLE GEMINI' },
       { provider: 'groq', label: 'GROQ CLOUD' },
@@ -3562,8 +3718,11 @@ Nguyên tắc:
         og.label = grp.label;
         for (const m of items) {
           const o = document.createElement('option');
-          o.value = makeKey(m.provider, m.id);
-          o.textContent = m.cleanName;
+          const key = makeKey(m.provider, m.id);
+          const unavailable = unavailableModelKeys.has(key);
+          o.value = key;
+          o.textContent = unavailable ? `${m.cleanName} · tạm ngừng` : m.cleanName;
+          o.disabled = unavailable;
           og.appendChild(o);
         }
         sel.appendChild(og);
@@ -3573,9 +3732,24 @@ Nguyên tắc:
     }
 
     function populateModelControls() {
-      if (!catalog.some((m) => makeKey(m.provider, m.id) === selectedSynthesizer)) {
-        selectedSynthesizer = catalog.some((m) => makeKey(m.provider, m.id) === DEFAULT_SYNTH) ? DEFAULT_SYNTH : makeKey(catalog[0].provider, catalog[0].id);
+      const availableModelKeys = new Set(catalog.map((m) => makeKey(m.provider, m.id)));
+      if (customFastModel && (!availableModelKeys.has(customFastModel) || unavailableModelKeys.has(customFastModel))) customFastModel = '';
+      if (customDeepModel && (!availableModelKeys.has(customDeepModel) || unavailableModelKeys.has(customDeepModel))) customDeepModel = '';
+
+      if (!catalog.some((m) => makeKey(m.provider, m.id) === selectedSynthesizer) || unavailableModelKeys.has(selectedSynthesizer)) {
+        const defaultSynth = catalog.find((m) => makeKey(m.provider, m.id) === DEFAULT_SYNTH && !unavailableModelKeys.has(DEFAULT_SYNTH));
+        const firstHealthy = catalog.find((m) => !unavailableModelKeys.has(makeKey(m.provider, m.id)));
+        selectedSynthesizer = makeKey((defaultSynth || firstHealthy || catalog[0]).provider, (defaultSynth || firstHealthy || catalog[0]).id);
       }
+
+      selectedWorkers = new Set([...selectedWorkers].filter((key) => availableModelKeys.has(key)).slice(0, 4));
+      if (selectedWorkers.size < 2) {
+        for (const key of [...DEFAULT_WORKERS, ...catalog.map((m) => makeKey(m.provider, m.id))]) {
+          if (availableModelKeys.has(key)) selectedWorkers.add(key);
+          if (selectedWorkers.size >= 2) break;
+        }
+      }
+      writeStore('local', KEYS.WORKERS, JSON.stringify([...selectedWorkers]));
 
       fillModelSelect(fastModelSelect, customFastModel, `Mặc định (${getCleanModelName(DEFAULT_ROUTING.fast[0])})`);
       fillModelSelect(deepModelSelect, customDeepModel, `Mặc định (${getCleanModelName(DEFAULT_ROUTING.deep[0])})`);
@@ -3588,8 +3762,10 @@ Nguyên tắc:
         const isChecked = selectedWorkers.has(comp);
         const itemBtn = document.createElement('button');
         itemBtn.type = 'button';
-        itemBtn.className = `worker-check-item${isChecked ? ' checked' : ''}`;
+        const unavailable = unavailableModelKeys.has(comp);
+        itemBtn.className = `worker-check-item${isChecked ? ' checked' : ''}${unavailable ? ' unavailable' : ''}`;
         itemBtn.setAttribute('aria-pressed', isChecked ? 'true' : 'false');
+        if (unavailable) itemBtn.title = 'Model chưa khả dụng; Acrux sẽ bỏ qua khi định tuyến.';
 
         const left = document.createElement('span');
         left.className = 'worker-check-left';
@@ -3598,7 +3774,7 @@ Nguyên tắc:
         box.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
         const nameSpan = document.createElement('span');
         nameSpan.className = 'worker-check-name';
-        nameSpan.textContent = m.cleanName;
+        nameSpan.textContent = unavailable ? `${m.cleanName} · tạm ngừng` : m.cleanName;
         left.append(box, nameSpan);
 
         const badge = document.createElement('span');
@@ -3608,10 +3784,11 @@ Nguyên tắc:
 
         itemBtn.addEventListener('click', () => {
           if (selectedWorkers.has(comp)) {
-            if (selectedWorkers.size <= 2) { showToast('Cần tối thiểu 2 model'); return; }
+            const selectedHealthyCount = [...selectedWorkers].filter((key) => !unavailableModelKeys.has(key)).length;
+            if (!unavailable && selectedHealthyCount <= 2) { showToast('Cần tối thiểu 2 model đang khả dụng'); return; }
             selectedWorkers.delete(comp);
           } else {
-            if (selectedWorkers.size >= 4) { showToast('Tối đa 4 model chạy song song'); return; }
+            if ([...selectedWorkers].filter((key) => !unavailableModelKeys.has(key)).length >= 4) { showToast('Tối đa 4 model chạy song song'); return; }
             selectedWorkers.add(comp);
           }
           writeStore('local', KEYS.WORKERS, JSON.stringify([...selectedWorkers]));
@@ -3621,7 +3798,8 @@ Nguyên tắc:
       });
       workerList.scrollTop = keepScroll;
 
-      workerCountHint.textContent = `CHỌN 2–4 MODEL CHẠY SONG SONG (ĐÃ CHỌN: ${selectedWorkers.size})`;
+      const unavailableSelectedCount = [...selectedWorkers].filter((key) => unavailableModelKeys.has(key)).length;
+      workerCountHint.textContent = `CHỌN 2–4 MODEL CHẠY SONG SONG (ĐANG DÙNG: ${selectedWorkers.size - unavailableSelectedCount}${unavailableSelectedCount ? ` · TẠM NGỪNG: ${unavailableSelectedCount}` : ''})`;
       syncRouteOptionsUI();
       updateRouteHints();
       updateModelSummaryPill();
@@ -3707,6 +3885,10 @@ Nguyên tắc:
 
     function switchRunMode(mode) {
       runMode = mode;
+      if (mode === 'ensemble' && webSearchEnabled) {
+        setWebSearchEnabled(false);
+        showToast('Tra cứu web chỉ dùng được ở chế độ Đơn AI');
+      }
       writeStore('local', KEYS.MODE, mode);
       if (mode === 'ensemble') {
         modeSwitchThumb.style.transform = 'translateX(100%)';
@@ -3730,6 +3912,184 @@ Nguyên tắc:
     /* ==========================================================================
        11. DYNAMIC MODEL SYNC & UNIFIED BACKEND ADAPTER (PROXY + PERSONAL KEY)
        ========================================================================== */
+    function proxyEndpoint(path = '') {
+      const base = ACRUX_PROXY_URL.endsWith('/') ? ACRUX_PROXY_URL.slice(0, -1) : ACRUX_PROXY_URL;
+      return `${base}${path}`;
+    }
+
+    async function getProxyConfig() {
+      if (!proxyConfigPromise) {
+        proxyConfigPromise = fetch(proxyEndpoint('/config'))
+          .then(async (response) => {
+            const config = await response.json().catch(() => null);
+            if (!response.ok) throw new Error(config && config.error ? config.error : `HTTP ${response.status}`);
+            if (!config || typeof config.requireTurnstile !== 'boolean') throw new Error('Worker trả về cấu hình /config không hợp lệ');
+            return config;
+          })
+          .catch((error) => {
+            proxyConfigPromise = null;
+            throw new Error(`Không đọc được /config: ${error.message}`);
+          });
+      }
+      return proxyConfigPromise;
+    }
+
+    function loadTurnstileApi() {
+      if (window.turnstile) {
+        return Promise.resolve(window.turnstile);
+      }
+      if (window.__acruxTurnstileLoading) return window.__acruxTurnstileLoading;
+      window.__acruxTurnstileLoading = new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        script.async = false;
+        let settled = false;
+        const timeoutId = setTimeout(() => {
+          fail(new Error('Quá thời gian chờ tải api.js của Turnstile (15 giây). Kiểm tra kết nối tới Cloudflare rồi thử lại.'));
+        }, 15000);
+        const fail = (error) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timeoutId);
+          window.__acruxTurnstileLoading = null;
+          script.remove();
+          reject(error);
+        };
+        script.onload = () => {
+          if (settled) return;
+          if (!window.turnstile) {
+            fail(new Error('api.js đã tải nhưng không tạo được window.turnstile'));
+            return;
+          }
+          const ready = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timeoutId);
+            resolve(window.turnstile);
+          };
+          try {
+            if (typeof window.turnstile.ready === 'function') window.turnstile.ready(ready);
+            else ready();
+          } catch (error) {
+            fail(new Error(`Turnstile không thể khởi tạo: ${error.message || error}`));
+          }
+        };
+        script.onerror = () => fail(new Error('Không tải được api.js của Turnstile từ Cloudflare. Kiểm tra kết nối, tiện ích chặn nội dung hoặc thử lại.'));
+        document.head.appendChild(script);
+      });
+      return window.__acruxTurnstileLoading;
+    }
+
+    async function requestTurnstileToken(sitekey) {
+      const turnstile = await loadTurnstileApi();
+      proxyChallengeWidget.replaceChildren();
+      proxyChallengeOverlay.hidden = false;
+      proxyChallengeCancel.focus();
+
+      return new Promise((resolve, reject) => {
+        let widgetId = null;
+        let settled = false;
+        let timeoutId = null;
+        const cleanup = () => {
+          clearTimeout(timeoutId);
+          proxyChallengeCancel.removeEventListener('click', onCancel);
+          if (widgetId !== null && turnstile.remove) turnstile.remove(widgetId);
+          proxyChallengeWidget.replaceChildren();
+          proxyChallengeOverlay.hidden = true;
+        };
+        const finish = (error, token) => {
+          if (settled) return;
+          settled = true;
+          cleanup();
+          if (error) reject(error);
+          else resolve(token);
+        };
+        const onCancel = () => finish(new DOMException('Aborted', 'AbortError'));
+        proxyChallengeCancel.addEventListener('click', onCancel, { once: true });
+        timeoutId = setTimeout(() => {
+          finish(new Error('Xác minh đã hết thời gian. Hãy thử gửi lại.'));
+        }, 120000);
+        try {
+          widgetId = turnstile.render(proxyChallengeWidget, {
+            sitekey,
+            theme: 'dark',
+            action: 'acrux_proxy',
+            callback: (token) => {
+              finish(null, token);
+            },
+            'error-callback': (errorCode) => {
+              finish(new Error(`Turnstile báo lỗi${errorCode ? ` ${errorCode}` : ''}. Hãy thử lại.`));
+            },
+            'expired-callback': () => {
+              finish(new Error('Mã xác minh đã hết hạn. Hãy gửi lại.'));
+            },
+            'timeout-callback': () => {
+              finish(new Error('Thử thách xác minh đã hết thời gian. Hãy thử lại.'));
+            },
+            'unsupported-callback': () => {
+              finish(new Error('Trình duyệt không hỗ trợ bước xác minh Turnstile.'));
+            }
+          });
+        } catch (error) {
+          finish(error);
+        }
+      });
+    }
+
+    function awaitWithSignal(promise, signal) {
+      if (!signal) return promise;
+      if (signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
+      return new Promise((resolve, reject) => {
+        const cleanup = () => signal.removeEventListener('abort', onAbort);
+        const onAbort = () => { cleanup(); reject(new DOMException('Aborted', 'AbortError')); };
+        signal.addEventListener('abort', onAbort, { once: true });
+        promise.then(
+          (value) => { cleanup(); resolve(value); },
+          (error) => { cleanup(); reject(error); }
+        );
+      });
+    }
+
+    async function createProxyProof() {
+      try {
+        const config = await getProxyConfig();
+        if (!config.requireTurnstile) throw new Error('Worker chưa bật Turnstile; yêu cầu dùng proxy đã bị chặn');
+        if (!config.turnstileSiteKey) throw new Error('/config chưa trả về Turnstile Site Key');
+        const turnstileToken = await requestTurnstileToken(config.turnstileSiteKey);
+        const response = await fetch(proxyEndpoint('/challenge'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ turnstileToken })
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.proof) throw new Error(result.error || `Không thể xác minh lượt truy cập (HTTP ${response.status})`);
+        proxyProof = { value: result.proof, expiresAt: Number(result.expiresAt) || Date.now() + 8 * 60 * 1000 };
+        return proxyProof.value;
+      } catch (error) {
+        if (error && error.name !== 'AbortError') error.isProxyChallengeError = true;
+        throw error;
+      }
+    }
+
+    function sharedProxyProof() {
+      if (proxyProof && proxyProof.expiresAt > Date.now() + 60000) return Promise.resolve(proxyProof.value);
+      if (!proxyProofPromise) proxyProofPromise = createProxyProof().finally(() => { proxyProofPromise = null; });
+      return proxyProofPromise;
+    }
+
+    function getProxyProof(signal) {
+      if (signal && signal.aborted) return Promise.reject(new DOMException('Aborted', 'AbortError'));
+      return awaitWithSignal(sharedProxyProof(), signal);
+    }
+
+    function refreshProxyProof(rejectedProof, signal) {
+      if (proxyProof && proxyProof.value !== rejectedProof && proxyProof.expiresAt > Date.now() + 60000) {
+        return awaitWithSignal(Promise.resolve(proxyProof.value), signal);
+      }
+      proxyProof = null;
+      return getProxyProof(signal);
+    }
+
     async function callAcruxBackend(provider, action, model, payload, personalKey, signal) {
       if (personalKey) {
         if (provider === 'gemini') {
@@ -3760,12 +4120,17 @@ Nguyên tắc:
         });
       }
 
-      return fetch(ACRUX_PROXY_URL, {
+      const sendWithProof = (proof) => fetch(ACRUX_PROXY_URL, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-Acrux-Proof': proof },
         body: JSON.stringify({ provider, action, model, payload }),
         signal
       });
+      const proof = await getProxyProof(signal);
+      const firstResponse = await sendWithProof(proof);
+      if (firstResponse.status !== 401) return firstResponse;
+      const freshProof = await refreshProxyProof(proof, signal);
+      return sendWithProof(freshProof);
     }
 
     syncModelsBtn.addEventListener('click', async () => {
@@ -3921,6 +4286,44 @@ Nguyên tắc:
       return builtInBasicFormatter(text);
     }
 
+    function appendGroundingSources(rootEl, sources, noSources = false) {
+      if (!rootEl) return;
+      const safeSources = [];
+      for (const source of sources || []) {
+        try {
+          const url = new URL(source.url, window.location.href);
+          if (!['https:', 'http:'].includes(url.protocol)) continue;
+          if (safeSources.some((item) => item.url === url.href)) continue;
+          safeSources.push({ url: url.href, title: String(source.title || url.hostname).slice(0, 140) });
+        } catch {}
+      }
+      if (!safeSources.length) {
+        if (noSources) {
+          const note = document.createElement('div');
+          note.className = 'grounding-no-sources';
+          note.textContent = 'Đã bật tra cứu web, nhưng API không trả liên kết nguồn cho câu trả lời này.';
+          rootEl.appendChild(note);
+        }
+        return;
+      }
+      const box = document.createElement('div');
+      box.className = 'grounding-sources';
+      const title = document.createElement('span');
+      title.className = 'grounding-sources-title';
+      title.textContent = 'Nguồn web';
+      box.appendChild(title);
+      safeSources.forEach((source) => {
+        const link = document.createElement('a');
+        link.className = 'grounding-source-link';
+        link.href = source.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = source.title;
+        box.appendChild(link);
+      });
+      rootEl.appendChild(box);
+    }
+
     const SVG_COPY_16 = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>`;
     const SVG_EDIT_16 = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>`;
     const SVG_CHECK_16 = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
@@ -3995,6 +4398,8 @@ Nguyên tắc:
         actionsBar.classList.add('revealed');
       }
       if (copyBtn) copyBtn.disabled = false;
+      const branchBtn = row.querySelector('.branch-reply-btn');
+      if (branchBtn) branchBtn.disabled = false;
     }
 
     function getGreetingName(user) {
@@ -4112,6 +4517,34 @@ Nguyên tắc:
       return cand !== undefined && chatHistory[cand].text === row._rawUserText ? cand : -1;
     }
 
+    async function createBranchFromRow(row) {
+      if (isGenerating) { showToast('Hãy dừng câu trả lời hiện tại trước khi tạo nhánh'); return; }
+      const index = chatHistory.indexOf(row && row._entry);
+      if (index < 1 || chatHistory[index].role !== 'model') {
+        showToast('Không tìm thấy câu trả lời để tạo nhánh');
+        return;
+      }
+
+      chatHistory = chatHistory.slice(0, index + 1).map((message) => ({ ...message }));
+      activeArchiveId = generateSessionId();
+      activeSingleOverrideName = null;
+      const firstUser = chatHistory.find((message) => message.role === 'user');
+      const branchUser = chatHistory.slice(0, index).reverse().find((message) => message.role === 'user') || firstUser;
+      const branchTitle = `Nhánh · ${(branchUser ? branchUser.text : 'Cuộc trò chuyện').replace(/\s+/g, ' ').trim().slice(0, 36)}`;
+      savedSessions.unshift({
+        id: activeArchiveId,
+        title: branchTitle,
+        messages: compactMessagesForStorage(chatHistory),
+        updated_at: new Date().toISOString()
+      });
+      saveSessionsToLocal();
+      renderHistory();
+      renderSessionList();
+      await persistCurrentConversation();
+      userInput.focus();
+      showToast('Đã tạo nhánh; tiếp tục bằng một câu hỏi mới');
+    }
+
     function startEditMessage(row) {
       if (isGenerating) { showToast('Hãy dừng câu trả lời hiện tại trước khi sửa'); return; }
       if (row.classList.contains('editing')) return;
@@ -4193,6 +4626,7 @@ Nguyên tắc:
         if (!isError) {
           bubble.classList.add('md-body');
           bubble.innerHTML = renderSafeMarkdown(text);
+          appendGroundingSources(bubble, options.sources, options.webSearchRequested && !options.sources?.length);
         } else {
           bubble.textContent = text;
         }
@@ -4210,6 +4644,7 @@ Nguyên tắc:
 
       let actionsBar = null;
       let copyBtn = null;
+      let branchBtn = null;
       if (role === 'model' && !isError) {
         const isPending = Boolean(options.pending);
         row._rawAnswerText = String(text || '');
@@ -4241,14 +4676,22 @@ Nguyên tắc:
           }, 2000);
         });
 
-        actionsBar.appendChild(copyBtn);
+        branchBtn = document.createElement('button');
+        branchBtn.type = 'button';
+        branchBtn.className = 'copy-reply-btn liquid-glass branch-reply-btn';
+        branchBtn.textContent = 'Tạo nhánh';
+        branchBtn.setAttribute('aria-label', 'Tạo nhánh hội thoại từ câu trả lời này');
+        branchBtn.disabled = isPending;
+        branchBtn.addEventListener('click', () => createBranchFromRow(row));
+
+        actionsBar.append(copyBtn, branchBtn);
         row.appendChild(actionsBar);
         if (!isPending) attachCodeBlockCopyButtons(row);
       }
 
       messagesDiv.appendChild(row);
       viewportDiv.scrollTop = viewportDiv.scrollHeight;
-      return { row, meta, labelSpan, bubble, actionsBar, copyBtn };
+      return { row, meta, labelSpan, bubble, actionsBar, copyBtn, branchBtn };
     }
 
     function renderHistory() {
@@ -4257,7 +4700,7 @@ Nguyên tắc:
         return;
       }
       messagesDiv.innerHTML = '';
-      chatHistory.forEach((m) => { appendMessage(m.role, m.text, m.meta || '', false, { pending: false, attachments: m.attachments }).row._entry = m; });
+      chatHistory.forEach((m) => { appendMessage(m.role, m.text, m.meta || '', false, { pending: false, attachments: m.attachments, sources: m.sources }).row._entry = m; });
     }
 
     /* ==========================================================================
@@ -4265,27 +4708,41 @@ Nguyên tắc:
        ========================================================================== */
     function buildTurnContext(history, systemText) {
       const normalized = [];
+      const messageSize = (msg) => String(msg.text || '').length + (msg.attachments || []).reduce((sum, attachment) => {
+        return sum + (attachment.kind === 'text' ? String(attachment.name || '').length + String(attachment.data || '').length : 0);
+      }, 0);
       for (const msg of history) {
         if (normalized.length === 0 && msg.role !== 'user') continue;
         const prev = normalized[normalized.length - 1];
-        if (prev && prev.role === msg.role) normalized[normalized.length - 1] = msg;
-        else normalized.push(msg);
+        if (prev && prev.role === msg.role) {
+          prev.text = [prev.text, msg.text].filter(Boolean).join('\n\n');
+          prev.attachments = [...(prev.attachments || []), ...(msg.attachments || [])];
+        } else {
+          normalized.push({ ...msg, attachments: [...(msg.attachments || [])] });
+        }
       }
 
-      let budget = Math.max(2000, MAX_CONTEXT_CHARS - systemText.length);
+      const budget = Math.max(2000, MAX_CONTEXT_CHARS - systemText.length);
       const selected = [];
-      for (let i = normalized.length - 1; i >= 0; i--) {
-        const item = normalized[i];
-        if (selected.length > 0 && budget - item.text.length < 0) break;
-        selected.unshift(item);
-        budget -= item.text.length;
+      let used = 0;
+      for (let i = normalized.length - 1; i >= 0;) {
+        const turn = [];
+        if (normalized[i].role === 'model') turn.unshift(normalized[i--]);
+        if (i >= 0 && normalized[i].role === 'user') turn.unshift(normalized[i--]);
+        if (!turn.length) turn.unshift(normalized[i--]);
+        const turnSize = turn.reduce((sum, item) => sum + messageSize(item), 0);
+        if (selected.length && used + turnSize > budget) break;
+        selected.unshift(...turn);
+        used += turnSize;
       }
       while (selected.length > 1 && selected[0].role !== 'user') selected.shift();
       return selected;
     }
 
-    function buildRoutedQueue(tier) {
-      const available = USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider)));
+    function buildRoutedQueue(tier, useWebSearch = false) {
+      let available = USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider)));
+      available = available.filter((m) => !unavailableModelKeys.has(makeKey(m.provider, m.id)));
+      if (useWebSearch) available = available.filter((m) => m.provider === 'gemini');
       const custom = tier === 'deep' ? customDeepModel : customFastModel;
       const queue = [];
       const seen = new Set();
@@ -4306,7 +4763,8 @@ Nguyên tắc:
     }
 
     function buildFallbackQueue(primaryComposite, strategy) {
-      const available = USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider)));
+      const available = (USE_SHARED_PROXY ? [...catalog] : catalog.filter((m) => Boolean(getProviderKey(m.provider))))
+        .filter((m) => !unavailableModelKeys.has(makeKey(m.provider, m.id)));
       if (!available.length) return [];
 
       const parsed = parseKey(primaryComposite);
@@ -4333,6 +4791,21 @@ Nguyên tắc:
       return err;
     }
 
+    function classifyModelHttpError(modelObj, status, message = '') {
+      const err = classifyHttpError(status, message);
+      const modelUnavailable = status === 404 || /(?:model|endpoint).*(?:not found|not available|unsupported|deprecated|does not exist)|(?:not found|not available|unsupported|deprecated).*(?:model|endpoint)/i.test(message);
+      if (modelUnavailable && modelObj) {
+        const key = makeKey(modelObj.provider, modelObj.id);
+        if (!unavailableModelKeys.has(key)) {
+          unavailableModelKeys.add(key);
+          writeStore('local', KEYS.UNAVAILABLE_MODELS, JSON.stringify([...unavailableModelKeys]));
+          showToast(`${getCleanModelName(modelObj)} tạm không dùng được; Acrux sẽ bỏ qua ở lần tiếp theo`);
+          populateModelControls();
+        }
+      }
+      return err;
+    }
+
     async function callProviderCompletion(modelObj, systemText, turnMessages, parentSignal) {
       const key = getProviderKey(modelObj.provider);
       const linked = createLinkedSignal(parentSignal, REQUEST_TIMEOUT_MS);
@@ -4342,7 +4815,7 @@ Nguyên tắc:
           const contents = turnMessages.map((m) => ({ role: m.role, parts: geminiParts(m) }));
           const res = await callAcruxBackend('gemini', 'chat', modelObj.id, { systemInstruction: { parts: [{ text: systemText }] }, contents }, key, linked.signal);
           const data = await res.json().catch(() => ({}));
-          if (!res.ok) throw classifyHttpError(res.status, data.error && data.error.message);
+          if (!res.ok) throw classifyModelHttpError(modelObj, res.status, data.error && data.error.message);
           const text = (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts)
             ? data.candidates[0].content.parts.map((p) => p.text || '').join('')
             : '';
@@ -4356,7 +4829,7 @@ Nguyên tắc:
         ];
         const res = await callAcruxBackend(modelObj.provider, 'chat', modelObj.id, { model: modelObj.id, messages, stream: false }, key, linked.signal);
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw classifyHttpError(res.status, data.error && data.error.message);
+        if (!res.ok) throw classifyModelHttpError(modelObj, res.status, data.error && data.error.message);
         const text = (data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content) || '';
         if (!text.trim()) throw new Error(`Phản hồi rỗng từ ${modelObj.provider}`);
         return text;
@@ -4365,15 +4838,19 @@ Nguyên tắc:
       }
     }
 
-    async function callProviderStream(modelObj, systemText, turnMessages, onPartial, parentSignal) {
+    async function callProviderStream(modelObj, systemText, turnMessages, onPartial, parentSignal, options = {}) {
       const key = getProviderKey(modelObj.provider);
       const linked = createLinkedSignal(parentSignal, REQUEST_TIMEOUT_MS);
+      let reader = null;
+      let streamEnded = false;
 
       try {
         let res;
         if (modelObj.provider === 'gemini') {
           const contents = turnMessages.map((m) => ({ role: m.role, parts: geminiParts(m) }));
-          res = await callAcruxBackend('gemini', 'stream', modelObj.id, { systemInstruction: { parts: [{ text: systemText }] }, contents }, key, linked.signal);
+          const payload = { systemInstruction: { parts: [{ text: systemText }] }, contents };
+          if (options.useWebSearch) payload.tools = [{ googleSearch: {} }];
+          res = await callAcruxBackend('gemini', 'stream', modelObj.id, payload, key, linked.signal);
         } else {
           const messages = [
             { role: 'system', content: systemText },
@@ -4384,15 +4861,16 @@ Nguyên tắc:
 
         if (!res.ok) {
           const errData = await res.json().catch(() => ({}));
-          throw classifyHttpError(res.status, errData.error && errData.error.message);
+          throw classifyModelHttpError(modelObj, res.status, errData.error && errData.error.message);
         }
         if (!res.body) throw new Error('Không nhận được luồng SSE');
 
-        const reader = res.body.getReader();
+        reader = res.body.getReader();
         const decoder = new TextDecoder('utf-8');
         let sseBuffer = '';
         let replyAcc = '';
         let completed = false;
+        const groundingSources = new Map();
 
         const parseBlock = (block) => {
           const lines = block.split(/\r?\n/);
@@ -4408,6 +4886,13 @@ Nguyên tắc:
             if (modelObj.provider === 'gemini') {
               const cand = json.candidates && json.candidates[0];
               if (cand && cand.finishReason) completed = true;
+              const chunks = cand && cand.groundingMetadata && cand.groundingMetadata.groundingChunks || [];
+              for (const chunk of chunks) {
+                if (chunk && chunk.web && chunk.web.uri) {
+                  const sourceUrl = String(chunk.web.uri);
+                  groundingSources.set(sourceUrl, { url: sourceUrl, title: chunk.web.title || sourceUrl });
+                }
+              }
               const parts = (cand && cand.content && cand.content.parts) || [];
               for (const p of parts) {
                 if (typeof p.text === 'string' && p.text.length > 0) {
@@ -4443,6 +4928,7 @@ Nguyên tắc:
             sseBuffer += decoder.decode();
             if (sseBuffer.trim()) parseBlock(sseBuffer);
             completed = true;
+            streamEnded = true;
             break;
           }
           sseBuffer += decoder.decode(value, { stream: true });
@@ -4454,8 +4940,11 @@ Nguyên tắc:
         }
 
         if (!replyAcc.trim() || !completed) throw new Error('Luồng phản hồi kết thúc sớm');
-        return replyAcc;
+        return { text: replyAcc, sources: [...groundingSources.values()] };
       } finally {
+        if (reader && !streamEnded) {
+          try { void reader.cancel().catch(() => {}); } catch {}
+        }
         linked.cleanup();
       }
     }
@@ -4464,11 +4953,17 @@ Nguyên tắc:
        14. ATTACHMENTS & LIBRARY
        ========================================================================== */
     const MAX_ATTACHMENTS = 4;
+    const MAX_TOTAL_ATTACHMENT_BYTES = 20 * 1024 * 1024;
     const MAX_TEXT_CHARS = 40000;
     const MAX_PDF_BYTES = 8 * 1024 * 1024;
     const IMAGE_EXT = /\.(jpe?g|png|gif|webp|bmp|avif|heic|heif)$/i;
     const TEXT_EXT = /\.(txt|md|markdown|csv|tsv|json|jsonl|xml|html?|css|jsx?|tsx?|py|java|c|cpp|h|cs|go|rs|php|rb|sql|sh|ya?ml|toml|ini|log)$/i;
     let pendingAttachments = [];
+
+    function estimateAttachmentBytes(attachment) {
+      const data = String(attachment.data || '');
+      return attachment.kind === 'text' ? new Blob([data]).size : Math.ceil(data.length * 0.75);
+    }
 
     function geminiParts(m) {
       const parts = [{ text: m.text }];
@@ -4641,6 +5136,12 @@ Nguyên tắc:
     async function addFiles(fileList, opts = {}) {
       for (const file of Array.from(fileList)) {
         if (pendingAttachments.length >= MAX_ATTACHMENTS) { showToast(`Tối đa ${MAX_ATTACHMENTS} tệp mỗi tin nhắn`); break; }
+        if (file.size > MAX_TOTAL_ATTACHMENT_BYTES) { showToast(`Mỗi tệp tối đa ${Math.round(MAX_TOTAL_ATTACHMENT_BYTES / 1024 / 1024)} MB`); continue; }
+        const pendingBytes = pendingAttachments.reduce((sum, attachment) => sum + estimateAttachmentBytes(attachment), 0);
+        if (pendingBytes + file.size > MAX_TOTAL_ATTACHMENT_BYTES) {
+          showToast(`Tổng dung lượng tệp đính kèm tối đa ${Math.round(MAX_TOTAL_ATTACHMENT_BYTES / 1024 / 1024)} MB`);
+          break;
+        }
         try {
           if (opts.camera) {
             // Ảnh chụp từ camera luôn là ảnh: đặt tên riêng và lưu ngay vào mục Ảnh
@@ -4729,6 +5230,7 @@ Nguyên tắc:
     });
 
     const LIB_MAX = 120;
+    const LIB_MAX_BYTES = 64 * 1024 * 1024;
     const LIB = { items: [], db: null, tab: 'image' };
     const LIB_EMPTY = {
       image: 'Chưa có ảnh nào. Ảnh bạn gửi sẽ được lưu ở đây.',
@@ -4761,10 +5263,25 @@ Nguyên tắc:
     function libStore(mode) { return LIB.db.transaction('items', mode).objectStore('items'); }
     function libId() { return `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`; }
 
+    function libItemBytes(item) {
+      if (item.kind === 'link') return String(item.url || '').length * 2;
+      return item.fk === 'text'
+        ? new Blob([item.data || '']).size
+        : Math.ceil(String(item.data || '').length * 0.75);
+    }
+
+    function libTotalBytes() {
+      return LIB.items.reduce((sum, item) => sum + libItemBytes(item), 0);
+    }
+
     function libPut(item) {
+      if (libItemBytes(item) > LIB_MAX_BYTES) {
+        showToast('Tệp đã đính kèm nhưng quá lớn để lưu vào thư viện');
+        return;
+      }
       LIB.items.unshift(item);
       if (LIB.db) { try { libStore('readwrite').put(item); } catch {} }
-      while (LIB.items.length > LIB_MAX) libDelete(LIB.items[LIB.items.length - 1].id);
+      while (LIB.items.length > LIB_MAX || libTotalBytes() > LIB_MAX_BYTES) libDelete(LIB.items[LIB.items.length - 1].id);
       renderLibrary();
     }
     function libDelete(id) {
@@ -4798,6 +5315,10 @@ Nguyên tắc:
         });
       }
       LIB.items.sort((a, b) => b.ts - a.ts);
+      while (LIB.items.length > LIB_MAX || libTotalBytes() > LIB_MAX_BYTES) {
+        const oldest = LIB.items.pop();
+        if (LIB.db && oldest) { try { libStore('readwrite').delete(oldest.id); } catch {} }
+      }
       chatHistory.forEach((m) => { if (m.role === 'user') libAddLinks(m.text); });
       document.getElementById('libNote').classList.toggle('hidden', Boolean(LIB.db));
       renderLibrary();
@@ -4915,6 +5436,7 @@ Nguyên tắc:
       sendBtn.disabled = false;
       sendBtn.textContent = generating ? 'Dừng' : 'Gửi';
       sendBtn.classList.toggle('is-stop', generating);
+      webSearchToggle.disabled = generating;
     }
 
     function stopGeneration() {
@@ -4927,6 +5449,7 @@ Nguyên tắc:
       if (isGenerating) { if (!edit) stopGeneration(); return; }
       const text = edit ? edit.text : (userInput.value.trim() || (pendingAttachments.length ? 'Hãy xem và phân tích tệp đính kèm.' : ''));
       if (!text) return;
+      const useWebSearch = webSearchEnabled && runMode === 'single';
 
       if (window.innerWidth <= 860 && !sidebar.classList.contains('collapsed')) {
         setSidebarOpen(false);
@@ -4972,7 +5495,7 @@ Nguyên tắc:
         if (runMode === 'ensemble') {
           await executeLiveEnsemble(text, combinedSystem, turnContext, userEntry, reqSession, signal);
         } else {
-          await executeLiveSingleFallback(combinedSystem, turnContext, userEntry, reqSession, signal);
+          await executeLiveSingleFallback(combinedSystem, turnContext, userEntry, reqSession, signal, useWebSearch);
         }
       } catch (err) {
         if (err.name === 'AbortError' || reqSession !== currentSessionId) return;
@@ -4988,12 +5511,12 @@ Nguyên tắc:
       }
     }
 
-    async function executeLiveSingleFallback(combinedSystem, turnContext, userEntry, reqSession, signal) {
+    async function executeLiveSingleFallback(combinedSystem, turnContext, userEntry, reqSession, signal, useWebSearch = false) {
       const route = routeMode === 'flash'
         ? { tier: 'fast', reason: '' }
         : classifyPrompt(userEntry.text, userEntry.attachments);
       const tierLabel = route.tier === 'deep' ? 'Suy nghĩ sâu' : 'Nhanh';
-      const queue = buildRoutedQueue(route.tier);
+      const queue = buildRoutedQueue(route.tier, useWebSearch);
       if (!queue.length) throw new Error('Không tìm thấy model khả dụng.');
 
       const firstCleanName = getCleanModelName(queue[0]);
@@ -5003,6 +5526,7 @@ Nguyên tắc:
       const { row, labelSpan, bubble } = appendMessage('model', 'Đang kết nối...', `${tierLabel} · ${firstCleanName}`, false, { pending: true });
       let finalReply = null;
       let usedModel = null;
+      let finalSources = [];
       let lastErr = null;
       let switchedCount = 0;
 
@@ -5024,7 +5548,7 @@ Nguyên tắc:
             : (attempt > 1 ? `Đang thử lại (${cleanName})...` : 'Đang nhận phản hồi...');
 
           try {
-            const reply = await callProviderStream(
+            const streamResult = await callProviderStream(
               modelObj,
               combinedSystem,
               turnContext,
@@ -5034,13 +5558,24 @@ Nguyên tắc:
                   viewportDiv.scrollTop = viewportDiv.scrollHeight;
                 }
               },
-              signal
+              signal,
+              { useWebSearch }
             );
-            finalReply = reply;
+            finalReply = streamResult.text;
+            finalSources = streamResult.sources;
             usedModel = modelObj;
             break;
           } catch (err) {
             if (err.name === 'AbortError') throw err;
+            if (err.isProxyChallengeError) {
+              activeSingleOverrideName = null;
+              updateModelSummaryPill();
+              row.classList.add('error');
+              labelSpan.textContent = 'ACRUX AI · Lỗi xác minh Cloudflare';
+              bubble.textContent = `Không thể tải hoặc xác minh Turnstile: ${err.message || 'Lỗi không xác định'}. Kiểm tra kết nối tới Cloudflare rồi thử gửi lại.`;
+              setStatus('Lỗi xác minh Cloudflare', 'error');
+              return;
+            }
             lastErr = err;
             if (err.isAuthError) break;
             if (err.retryable && attempt < maxAttempts) {
@@ -5072,9 +5607,13 @@ Nguyên tắc:
       const metaLabel = switchedCount > 0 ? `${tierLabel} · ${finalCleanName} (Tự động dự phòng)` : `${tierLabel} · ${finalCleanName}`;
       labelSpan.textContent = `ACRUX AI · ${metaLabel}`;
       bubble.innerHTML = renderSafeMarkdown(finalReply);
+      appendGroundingSources(bubble, finalSources, useWebSearch);
       finalizeMessageCopy(row, finalReply);
 
-      chatHistory.push(userEntry, { role: 'model', text: finalReply, meta: metaLabel });
+      const modelEntry = { role: 'model', text: finalReply, meta: metaLabel };
+      if (finalSources.length) modelEntry.sources = finalSources;
+      chatHistory.push(userEntry, modelEntry);
+      row._entry = modelEntry;
       await persistCurrentConversation();
       setStatus(`Sẵn sàng · ${finalCleanName}`, 'idle');
     }
@@ -5083,7 +5622,7 @@ Nguyên tắc:
       const workerObjs = [...selectedWorkers]
         .map(parseKey)
         .map((p) => catalog.find((c) => c.provider === p.provider && c.id === p.id))
-        .filter((m) => m && (USE_SHARED_PROXY || getProviderKey(m.provider)));
+        .filter((m) => m && !unavailableModelKeys.has(makeKey(m.provider, m.id)) && (USE_SHARED_PROXY || getProviderKey(m.provider)));
 
       if (workerObjs.length < 2) throw new Error('Chế độ Hợp nhất Đa AI cần ít nhất 2 model thành viên.');
 
@@ -5143,8 +5682,15 @@ Nguyên tắc:
       const succeeded = workerResults.filter((r) => r.status === 'fulfilled').map((r) => r.value);
       if (succeeded.length === 0) {
         row.classList.add('error');
-        outputArea.textContent = 'Tất cả model thành viên đều quá tải.';
-        setStatus('Hội đồng thất bại', 'error');
+        const proxyError = workerResults.find((r) => r.status === 'rejected' && r.reason && r.reason.isProxyChallengeError)?.reason;
+        if (proxyError) {
+          labelSpan.textContent = 'ACRUX COUNCIL · Lỗi xác minh Cloudflare';
+          outputArea.textContent = `Không thể tải hoặc xác minh Turnstile: ${proxyError.message || 'Lỗi không xác định'}. Kiểm tra kết nối tới Cloudflare rồi thử gửi lại.`;
+          setStatus('Lỗi xác minh Cloudflare', 'error');
+        } else {
+          outputArea.textContent = 'Tất cả model thành viên đều quá tải.';
+          setStatus('Hội đồng thất bại', 'error');
+        }
         return;
       }
 
@@ -5154,7 +5700,9 @@ Nguyên tắc:
         const metaLabel = `${solo.cleanName} (1/1 khả dụng)`;
         labelSpan.textContent = `ACRUX AI · ${metaLabel}`;
         finalizeMessageCopy(row, solo.text);
-        chatHistory.push(userEntry, { role: 'model', text: solo.text, meta: metaLabel });
+        const modelEntry = { role: 'model', text: solo.text, meta: metaLabel };
+        chatHistory.push(userEntry, modelEntry);
+        row._entry = modelEntry;
         await persistCurrentConversation();
         setStatus(`Sẵn sàng · ${solo.cleanName}`, 'idle');
         return;
@@ -5175,6 +5723,7 @@ Nguyên tắc:
 
       let synthesizedText = null;
       let usedSynthName = null;
+      let synthesizedSources = [];
 
       for (const synthModel of synthQueue) {
         if (signal.aborted || reqSession !== currentSessionId) return;
@@ -5183,7 +5732,7 @@ Nguyên tắc:
         setStatus(`Tổng hợp: ${sName}`, 'busy');
 
         try {
-          synthesizedText = await callProviderStream(
+          const streamResult = await callProviderStream(
             synthModel,
             combinedSystem,
             [{ role: 'user', text: synthesisPrompt }],
@@ -5195,6 +5744,8 @@ Nguyên tắc:
             },
             signal
           );
+          synthesizedText = streamResult.text;
+          synthesizedSources = streamResult.sources;
           usedSynthName = sName;
           break;
         } catch (err) {
@@ -5213,6 +5764,7 @@ Nguyên tắc:
       const totalSec = ((performance.now() - startTime) / 1000).toFixed(1);
       synthChip.textContent = `✓ Tổng hợp: ${usedSynthName} (${totalSec}s)`;
       outputArea.innerHTML = renderSafeMarkdown(synthesizedText);
+      appendGroundingSources(outputArea, synthesizedSources);
 
       const details = document.createElement('details');
       details.className = 'drafts-details';
@@ -5237,7 +5789,10 @@ Nguyên tắc:
       const metaLabel = `Hợp nhất ${succeeded.length} AI → ${usedSynthName}`;
       labelSpan.textContent = `ACRUX COUNCIL · ${metaLabel}`;
       finalizeMessageCopy(row, synthesizedText);
-      chatHistory.push(userEntry, { role: 'model', text: synthesizedText, meta: metaLabel });
+      const modelEntry = { role: 'model', text: synthesizedText, meta: metaLabel };
+      if (synthesizedSources.length) modelEntry.sources = synthesizedSources;
+      chatHistory.push(userEntry, modelEntry);
+      row._entry = modelEntry;
       await persistCurrentConversation();
       setStatus(`Sẵn sàng · ${metaLabel}`, 'idle');
     }
@@ -5276,6 +5831,94 @@ Nguyên tắc:
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
 
+    backupChatsBtn.addEventListener('click', () => {
+      const backup = {
+        format: 'acrux-chat-backup',
+        version: 1,
+        created_at: new Date().toISOString(),
+        sessions: savedSessions.map((session) => ({
+          id: session.id,
+          title: session.title,
+          messages: compactMessagesForStorage(session.messages),
+          updated_at: session.updated_at
+        }))
+      };
+      if (!backup.sessions.length) { showToast('Chưa có chat để sao lưu'); return; }
+      const file = new Blob([JSON.stringify(backup, null, 2)], { type: 'application/json;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(file);
+      a.download = `acrux-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      showToast(`Đã sao lưu ${backup.sessions.length} đoạn chat`);
+    });
+
+    restoreChatsBtn.addEventListener('click', () => restoreChatsInput.click());
+    restoreChatsInput.addEventListener('change', async () => {
+      const file = restoreChatsInput.files && restoreChatsInput.files[0];
+      restoreChatsInput.value = '';
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) { showToast('Tệp sao lưu vượt quá 10 MB'); return; }
+
+      try {
+        const payload = JSON.parse(await file.text());
+        const imported = Array.isArray(payload) ? payload : payload && payload.sessions;
+        if (!Array.isArray(imported)) throw new Error('Không tìm thấy danh sách chat trong tệp JSON');
+
+        const validSessions = imported.slice(0, 100).filter((session) => session && typeof session === 'object' && Array.isArray(session.messages))
+          .map((session) => {
+            const messages = session.messages.filter((message) => message && ['user', 'model'].includes(message.role) && typeof message.text === 'string')
+              .slice(-MAX_STORED_MESSAGES)
+              .map((message) => {
+                const safeMessage = { role: message.role, text: message.text.slice(0, 200000) };
+                if (message.meta) safeMessage.meta = String(message.meta).slice(0, 180);
+                if (Array.isArray(message.attachments)) safeMessage.attachments = message.attachments.slice(0, MAX_ATTACHMENTS).map((attachment) => ({
+                  kind: ['image', 'pdf', 'text'].includes(attachment.kind) ? attachment.kind : 'file',
+                  name: String(attachment.name || 'Tệp đính kèm').slice(0, 180)
+                }));
+                if (Array.isArray(message.sources)) safeMessage.sources = message.sources.slice(0, 12).map((source) => ({
+                  url: String(source.url || ''),
+                  title: String(source.title || '').slice(0, 140)
+                })).filter((source) => /^https?:\/\//i.test(source.url));
+                return safeMessage;
+              });
+            const date = Date.parse(session.updated_at || '') ? new Date(session.updated_at).toISOString() : new Date().toISOString();
+            return {
+              id: typeof session.id === 'string' && session.id.length <= 180 ? session.id : generateSessionId(),
+              title: String(session.title || 'Cuộc trò chuyện').replace(/\s+/g, ' ').slice(0, 80),
+              messages,
+              updated_at: date
+            };
+          })
+          .filter((session) => session.messages.length > 0);
+        if (!validSessions.length) throw new Error('Tệp không có đoạn chat hợp lệ');
+
+        const merged = new Map(savedSessions.map((session) => [session.id, session]));
+        for (const session of validSessions) {
+          const old = merged.get(session.id);
+          const incomingTime = Date.parse(session.updated_at) || 0;
+          const oldTime = old ? (Date.parse(old.updated_at || '') || 0) : 0;
+          if (!old || incomingTime >= oldTime) {
+            merged.set(session.id, session);
+            cloudSessionIds.delete(session.id);
+          }
+        }
+        savedSessions = [...merged.values()]
+          .sort((a, b) => (Date.parse(b.updated_at || '') || 0) - (Date.parse(a.updated_at || '') || 0))
+          .slice(0, 50);
+        saveSessionsToLocal();
+        if (activeArchiveId) {
+          const active = savedSessions.find((session) => session.id === activeArchiveId);
+          if (active) chatHistory = [...active.messages];
+        }
+        renderSessionList();
+        renderHistory();
+        showToast(`Đã nhập ${validSessions.length} đoạn chat; dữ liệu được gộp, không ghi đè chat hiện có`);
+      } catch (err) {
+        showToast(`Không khôi phục được: ${err.message}`);
+      }
+    });
+
     document.getElementById('saveConfig').addEventListener('click', async () => {
       writeStore('session', KEYS.GEMINI, getProviderKey('gemini'));
       writeStore('session', KEYS.GROQ, getProviderKey('groq'));
@@ -5290,12 +5933,13 @@ Nguyên tắc:
 
       if (currentUser && supabaseClient) {
         try {
-          await supabaseClient.from('user_settings').upsert({
+          const { error } = await supabaseClient.from('user_settings').upsert({
             user_id: currentUser.id,
             user_context: contextBoxInput.value.trim(),
             system_prompt: '',
             updated_at: new Date().toISOString()
           }, { onConflict: 'user_id' });
+          if (error) throw error;
           showToast('Đã lưu & đồng bộ lên Cloud');
         } catch {
           showToast('Đã lưu trên máy (lỗi đồng bộ Cloud)');
@@ -5342,11 +5986,14 @@ Nguyên tắc:
     }
 
     populateModelControls();
+    webSearchEnabled = readStore('local', KEYS.WEB_SEARCH, 'false') === 'true';
+    webSearchToggle.setAttribute('aria-pressed', String(webSearchEnabled));
     switchRunMode(readStore('local', KEYS.MODE, 'single'));
     refreshKeyDotsAndStatus();
     renderSessionList();
     renderHistory();
     initLibrary();
-  </script>
+  
+</script>
 </body>
 </html>
