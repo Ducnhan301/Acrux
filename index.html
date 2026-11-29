@@ -2868,6 +2868,7 @@ Nguyên tắc:
     const MAX_STORED_MESSAGES = 40;
     const MAX_CONTEXT_CHARS = 18000;
     const REQUEST_TIMEOUT_MS = 35000;
+    const COUNCIL_MODEL_TIMEOUT_MS = 15000;
     const STREAM_IDLE_TIMEOUT_MS = 25000;
 
     const DEFAULT_CATALOG = [
@@ -4879,9 +4880,10 @@ Nguyên tắc:
 
     function formatModelFailure(modelObj, error) {
       const status = Number(error && error.status);
-      const statusLabel = status ? `HTTP ${status}` : 'Lỗi kết nối';
-      const category = error && error.isOverloaded ? 'Quá tải' : 'Lỗi';
       const rawMessage = sanitizeProviderErrorMessage(error && error.message);
+      const isTimeout = error && error.name === 'TimeoutError' || /request timeout|timed out/i.test(rawMessage);
+      const statusLabel = status ? `HTTP ${status}` : isTimeout ? 'Hết thời gian chờ' : 'Lỗi kết nối';
+      const category = error && error.isOverloaded ? 'Quá tải' : 'Lỗi';
       const message = rawMessage && rawMessage !== `HTTP ${status}`
         ? rawMessage
         : 'Nhà cung cấp không trả chi tiết lỗi.';
@@ -4890,7 +4892,8 @@ Nguyên tắc:
           : status === 403 ? 'Origin hoặc xác minh không hợp lệ.'
             : status === 404 ? 'Model không khả dụng; Acrux sẽ tạm bỏ qua model này trong phiên.'
               : status === 429 ? 'Model hết hạn mức, thử lại sau.'
-                : status >= 500 && status <= 599 ? 'Nhà cung cấp đang quá tải hoặc gặp lỗi tạm thời.' : '';
+                : status >= 500 && status <= 599 ? 'Nhà cung cấp đang quá tải hoặc gặp lỗi tạm thời.'
+                  : isTimeout ? 'Model không phản hồi kịp; Acrux sẽ chuyển sang model dự phòng.' : '';
       return `${getCleanModelName(modelObj)} — ${statusLabel} · ${category}: ${message}${hint ? `\nGợi ý: ${hint}` : ''}`;
     }
 
@@ -4933,9 +4936,9 @@ Nguyên tắc:
       }
     }
 
-    async function callProviderCompletion(modelObj, systemText, turnMessages, parentSignal) {
+    async function callProviderCompletion(modelObj, systemText, turnMessages, parentSignal, timeoutMs = REQUEST_TIMEOUT_MS) {
       const key = getProviderKey(modelObj.provider);
-      const linked = createLinkedSignal(parentSignal, REQUEST_TIMEOUT_MS);
+      const linked = createLinkedSignal(parentSignal, timeoutMs);
 
       try {
         if (modelObj.provider === 'gemini') {
@@ -5804,7 +5807,7 @@ Nguyên tắc:
           try {
             const ans = await withOneServerErrorRetry(
               w,
-              () => callProviderCompletion(w, combinedSystem, turnContext, signal),
+              () => callProviderCompletion(w, combinedSystem, turnContext, signal, COUNCIL_MODEL_TIMEOUT_MS),
               signal
             );
             const sec = ((performance.now() - t0) / 1000).toFixed(1);
@@ -5854,7 +5857,7 @@ Nguyên tắc:
           try {
             const answer = await withOneServerErrorRetry(
               fallbackModel,
-              () => callProviderCompletion(fallbackModel, combinedSystem, turnContext, signal),
+              () => callProviderCompletion(fallbackModel, combinedSystem, turnContext, signal, COUNCIL_MODEL_TIMEOUT_MS),
               signal
             );
             const sec = ((performance.now() - t0) / 1000).toFixed(1);
