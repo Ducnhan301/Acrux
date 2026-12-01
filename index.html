@@ -2210,6 +2210,119 @@
     .theme-swatch.active { border-color: var(--pure-white); background: rgba(255, 255, 255, 0.15); font-weight: 700; }
     .theme-swatch-dot { width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0; box-shadow: 0 0 9px currentColor; }
     .theme-swatch-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    /* ==========================================================================
+       8. TACTILE BUTTON PRESS FEEDBACK (ELASTIC + ACCENT COLOR SHIFT)
+       ========================================================================== */
+    .btn, .key-mini-btn, .session-del-btn, .google-login-btn, #logoutBtn,
+    #openApiBtn, .edit-btn, .copy-reply-btn, .copy-code-btn, #modelSummaryBar,
+    .mode-seg-btn, .glass-model-opt, .fallback-pill-btn, .synth-pill-btn,
+    .route-opt, .worker-check-item, #sendBtn, .attach-btn, .attach-item,
+    .attach-remove, .lib-tabs button, .lib-del, .lib-act, .web-search-toggle,
+    .theme-swatch {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      transition:
+        transform 0.32s var(--spring-snappy),
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.2s ease;
+    }
+
+    .btn:active:not(:disabled),
+    .key-mini-btn:active:not(:disabled),
+    #logoutBtn:active:not(:disabled),
+    #openApiBtn:active:not(:disabled),
+    .edit-btn:active:not(:disabled),
+    .copy-reply-btn:active:not(:disabled),
+    .copy-code-btn:active:not(:disabled),
+    #modelSummaryBar:active:not(:disabled),
+    .mode-seg-btn:active:not(:disabled),
+    .fallback-pill-btn:active:not(:disabled),
+    .synth-pill-btn:active:not(:disabled),
+    .route-opt:active:not(:disabled),
+    .worker-check-item:active:not(:disabled),
+    #sendBtn:active:not(:disabled),
+    .attach-item:active:not(:disabled),
+    .lib-tabs button:active:not(:disabled),
+    .web-search-toggle:active:not(:disabled),
+    .theme-swatch:active:not(:disabled) {
+      transform: scale(0.94);
+      transition-duration: 0.08s, 0.12s, 0.12s, 0.12s, 0.12s;
+    }
+
+    .attach-btn:not([aria-expanded="true"]):active:not(:disabled),
+    .session-del-btn:active:not(:disabled),
+    .attach-remove:active:not(:disabled),
+    .lib-del:active:not(:disabled),
+    .lib-act:active:not(:disabled) {
+      transform: scale(0.90);
+      transition-duration: 0.08s, 0.12s, 0.12s, 0.12s, 0.12s;
+    }
+    .attach-btn[aria-expanded="true"]:active:not(:disabled) {
+      transform: rotate(45deg) scale(0.90);
+      transition-duration: 0.08s, 0.12s, 0.12s, 0.12s, 0.12s;
+    }
+    .glass-model-opt:active:not(:disabled),
+    .session-item:active {
+      transform: scale(0.98);
+      transition-duration: 0.08s, 0.12s, 0.12s, 0.12s, 0.12s;
+    }
+
+    .btn-white:active:not(:disabled),
+    #sendBtn:not(.is-stop):active:not(:disabled),
+    .google-login-btn:active:not(:disabled),
+    .edit-btn.primary:active:not(:disabled),
+    .fallback-pill-btn.active:active:not(:disabled),
+    .synth-pill-btn.active:active:not(:disabled),
+    .route-opt.active:active:not(:disabled),
+    .lib-tabs button.active:active:not(:disabled) {
+      background-color: rgb(var(--accent-text-rgb));
+      border-color: rgb(var(--accent-rgb));
+      box-shadow: 0 2px 16px rgba(var(--accent-rgb), 0.42);
+    }
+
+    #sendBtn.is-stop:active:not(:disabled) {
+      background-color: var(--red-bright);
+      box-shadow: 0 2px 18px rgba(var(--accent-rgb), 0.5);
+    }
+
+    .btn-ghost:active:not(:disabled),
+    #toggleConfigPanelBtn:active:not(:disabled),
+    #openApiBtn:active:not(:disabled),
+    .key-mini-btn:active:not(:disabled),
+    #logoutBtn:active:not(:disabled),
+    .edit-btn:not(.primary):active:not(:disabled),
+    .copy-reply-btn:active:not(:disabled),
+    .copy-code-btn:active:not(:disabled),
+    #modelSummaryBar:active:not(:disabled),
+    .glass-model-opt:active:not(:disabled),
+    .fallback-pill-btn:not(.active):active:not(:disabled),
+    .synth-pill-btn:not(.active):active:not(:disabled),
+    .route-opt:not(.active):active:not(:disabled),
+    .worker-check-item:active:not(:disabled),
+    .attach-btn:active:not(:disabled),
+    .attach-item:active:not(:disabled),
+    .lib-tabs button:not(.active):active:not(:disabled),
+    .lib-act:active:not(:disabled),
+    .web-search-toggle:active:not(:disabled),
+    .theme-swatch:active:not(:disabled),
+    .starter-card:active,
+    .session-item:active {
+      background-color: rgba(var(--accent-rgb), 0.24);
+      border-color: rgba(var(--accent-rgb), 0.72);
+      color: var(--pure-white);
+      box-shadow: 0 0 16px rgba(var(--accent-rgb), 0.26);
+    }
+
+    .session-del-btn:active:not(:disabled),
+    .lib-del:active:not(:disabled),
+    .attach-remove:active:not(:disabled) {
+      background-color: rgba(255, 92, 92, 0.34);
+      color: #FFE4E6;
+      box-shadow: 0 0 14px rgba(255, 92, 92, 0.32);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
